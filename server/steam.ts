@@ -84,7 +84,7 @@ async function getLastAchievement(appid: number): Promise<string | null> {
     const achievements: any[] = d.playerstats?.achievements ?? [];
     const unlocked = achievements.filter(a => a.achieved === 1);
     if (unlocked.length === 0) return null;
-    const last = unlocked[unlocked.length - 1];
+    const last = unlocked.sort((a, b) => (b.unlocktime ?? 0) - (a.unlocktime ?? 0))[0];
     return `«${last.name}»`;
   } catch { return null; }
 }

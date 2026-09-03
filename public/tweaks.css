@@ -252,3 +252,39 @@ a.recent-track:hover { background:var(--surface-strong); }
 
 /* Local system font stack: no third-party font request on new-tab load. */
 :root { --f-body: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; --f-mono: ui-monospace, "SFMono-Regular", Consolas, monospace; --f-display: Georgia, "Times New Roman", serif; }
+
+
+/* v1.1 compact primary row */
+.primary-zone > [data-layout-item="github"],
+.primary-zone > [data-layout-item="spotify"] { min-height:460px; max-height:460px; }
+.card--github, .card--spotify { min-height:0; }
+.card--github .gh { gap:11px; }
+.gh__stats { gap:6px; }
+.gh__stat { padding:8px 10px; }
+.gh__num { font-size:25px; }
+.gh__heat { min-width:320px; gap:2px; }
+.gh__commits a { min-height:50px; padding:6px 4px; }
+.card--spotify .spotify { grid-template-columns:145px minmax(0,1fr); gap:18px; }
+.spotify__art { width:145px; height:145px; }
+.spotify__title { font-size:clamp(22px,2vw,31px); }
+.recent-tracks { margin-top:12px; padding-top:9px; }
+.recent-tracks__label { margin-bottom:4px; }
+.recent-tracks__list { gap:0 8px; }
+.recent-track { grid-template-columns:25px minmax(0,1fr) auto; gap:7px; padding:3px 4px; }
+.recent-tracks__cover { width:25px; height:25px; }
+.recent-tracks__name { font-size:11px; }
+.steam-list__footer[hidden] { display:none !important; }
+.steam-list__footer { min-height:18px; padding-top:4px; margin-top:4px; }
+.steam-list__ach-label { font-size:7px; }
+.steam-list__ach { font-size:8px; }
+@media (max-width:1180px) {
+  .primary-zone > [data-layout-item="github"],
+  .primary-zone > [data-layout-item="spotify"] { min-height:460px; max-height:460px; }
+  .card--github, .card--spotify { min-height:0; }
+}
+@media (max-width:800px) {
+  .primary-zone > [data-layout-item="github"],
+  .primary-zone > [data-layout-item="spotify"] { min-height:0; max-height:none; }
+  .card--spotify .spotify { grid-template-columns:104px minmax(0,1fr); }
+  .spotify__art { width:104px; height:104px; }
+}

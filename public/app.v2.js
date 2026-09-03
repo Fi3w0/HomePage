@@ -1024,11 +1024,15 @@
     });
 
     const liveN = streamers.filter(s => s.live).length;
+    const liveWorkspace = ul.closest('[data-workspace]');
+    const offlineToggle = $('#twitch-offline-toggle');
     if (liveN === 0) {
-      const empty = document.createElement('li');
-      empty.className = 'widget-empty live-empty';
-      empty.textContent = 'Nobody is live · ' + streamers.length + ' followed offline';
-      ul.prepend(empty);
+      liveWorkspace?.setAttribute('data-no-live', 'true');
+      liveWorkspace?.setAttribute('data-show-offline', 'true');
+      if (offlineToggle) { offlineToggle.setAttribute('aria-expanded','true'); offlineToggle.textContent = 'hide offline'; }
+    } else {
+      liveWorkspace?.removeAttribute('data-no-live');
+      if (offlineToggle?.getAttribute('aria-expanded') !== 'true') liveWorkspace?.removeAttribute('data-show-offline');
     }
     const cnt = $('#twitch-live-count'); if (cnt) cnt.textContent = String(liveN);
   }
@@ -1153,12 +1157,12 @@
 
     // Last achievement
     const achEl = $('#steam-ach');
-    if (achEl) {
-      achEl.textContent = data.achievement || '—';
-      const top = data.games[0];
-      if (top && data.achievement) {
-        achEl.textContent = `${data.achievement} — ${top.name}`;
-      }
+    const achFooter = achEl?.closest('.steam-list__footer');
+    if (achEl && data.achievement) {
+      achEl.textContent = data.achievement;
+      if (achFooter) achFooter.hidden = false;
+    } else if (achFooter) {
+      achFooter.hidden = true;
     }
   }
 
