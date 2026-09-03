@@ -51,15 +51,15 @@
   const state = load();
 
   function updateWorkspaceVisibility() {
-    $('[data-workspace]').forEach(workspace => {
-      const cards = $('[data-card]', workspace);
+    $$('[data-workspace]').forEach(workspace => {
+      const cards = $$('[data-card]', workspace);
       const enabled = cards.filter(card => card.dataset.enabled !== 'false');
       workspace.hidden = cards.length > 0 && enabled.length === 0;
       const panes = cards.filter(card => card.dataset.pane);
       if (!panes.length || !enabled.length) return;
       let selected = workspace.querySelector('[data-tab][aria-selected="true"]')?.dataset.tab;
       if (!enabled.some(card => card.dataset.pane === selected)) selected = enabled[0].dataset.pane;
-      $('[data-tab]', workspace).forEach(tab => tab.setAttribute('aria-selected', tab.dataset.tab === selected ? 'true' : 'false'));
+      $$('[data-tab]', workspace).forEach(tab => tab.setAttribute('aria-selected', tab.dataset.tab === selected ? 'true' : 'false'));
       panes.forEach(pane => { pane.hidden = pane.dataset.enabled === 'false' || pane.dataset.pane !== selected; });
     });
   }
@@ -510,13 +510,13 @@
 
   // ─────────── grouped workspace tabs ───────────
   function bindWorkspaceTabs() {
-    $('.workspace-tabs').forEach(tablist => {
+    $$('.workspace-tabs').forEach(tablist => {
       const workspace = tablist.closest('[data-workspace]');
       tablist.addEventListener('click', event => {
         const button = event.target.closest('[data-tab]');
         if (!button) return;
-        $('[data-tab]', tablist).forEach(tab => tab.setAttribute('aria-selected', tab === button ? 'true' : 'false'));
-        $('[data-pane]', workspace).forEach(pane => { pane.hidden = pane.dataset.pane !== button.dataset.tab; });
+        $$('[data-tab]', tablist).forEach(tab => tab.setAttribute('aria-selected', tab === button ? 'true' : 'false'));
+        $$('[data-pane]', workspace).forEach(pane => { pane.hidden = pane.dataset.enabled === 'false' || pane.dataset.pane !== button.dataset.tab; });
       });
     });
   }
@@ -530,10 +530,10 @@
     $$('[data-close]', panel).forEach(el => el.addEventListener('click', close));
     document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
 
-    $('[data-theme-set]').forEach(b => {
+    $$('[data-theme-set]').forEach(b => {
       b.addEventListener('click', () => { state.theme = b.dataset.themeSet; save(); apply(); });
     });
-    $('[data-profile-set]').forEach(b => {
+    $$('[data-profile-set]').forEach(b => {
       b.addEventListener('click', () => { state.profile = b.dataset.profileSet; save(); apply(); });
     });
 
