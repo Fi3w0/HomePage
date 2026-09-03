@@ -847,7 +847,7 @@
     const ul = $('.gh__commits');
     if (!ul) return;
     ul.replaceChildren();
-    (d.commits ?? []).slice(0, 4).forEach(c => {
+    (d.commits ?? []).slice(0, 8).forEach(c => {
       const li = document.createElement('li');
       const a  = document.createElement('a');
       a.href = c.url; a.target = '_blank'; a.rel = 'noopener';
@@ -981,7 +981,14 @@
     const ul = $('.streamers');
     if (!ul || !streamers) return;
     ul.replaceChildren();
-    if (!streamers.length) { ul.innerHTML = '<li class="widget-empty">Nobody is live</li>'; return; }
+    const summaryState = $('#twitch-summary-state');
+    const summaryCount = $('#twitch-summary-count');
+    if (!streamers.length) {
+      if (summaryState) summaryState.textContent = 'No configured channels';
+      if (summaryCount) summaryCount.textContent = '0 checked';
+      ul.innerHTML = '<li class="widget-empty">No channels available</li>';
+      return;
+    }
     const palette = [
       ['#7c3aed','#ec4899'],['#0e7490','#22d3ee'],['#1e40af','#60a5fa'],
       ['#92400e','#fbbf24'],['#065f46','#6ee7b7'],['#7c2d12','#f97316'],
@@ -1010,15 +1017,22 @@
       if (s.live && s.game) {
         const h = s.duration_min ? `${Math.floor(s.duration_min/60)}h ${s.duration_min%60}m` : '';
         game.textContent = s.game + (h ? ` · ${h}` : '');
-      } else { game.textContent = 'offline'; }
+      } else {
+        game.textContent = s.game ? `last category · ${s.game}` : 'channel offline';
+      }
       main.append(name, game);
+      if (s.title) {
+        const title = document.createElement('span'); title.className = 'streamer__title';
+        title.textContent = s.title;
+        main.appendChild(title);
+      }
 
       const vw = document.createElement('span');
       vw.className = `streamer__viewers${s.live ? '' : ' streamer__viewers--off'}`;
       if (s.live) {
         const dot = document.createElement('span'); dot.className = 'live-dot';
         vw.append(dot, document.createTextNode(fmtViewers(s.viewers ?? 0)));
-      } else { vw.textContent = 'offline'; }
+      } else { vw.textContent = 'quiet'; }
 
       a.append(av, main, vw); li.appendChild(a); ul.appendChild(li);
     });
@@ -1035,12 +1049,26 @@
       if (offlineToggle?.getAttribute('aria-expanded') !== 'true') liveWorkspace?.removeAttribute('data-show-offline');
     }
     const cnt = $('#twitch-live-count'); if (cnt) cnt.textContent = String(liveN);
+    if (summaryState) {
+      summaryState.textContent = liveN
+        ? `${liveN} channel${liveN === 1 ? '' : 's'} live right now`
+        : 'Quiet across your followed channels';
+    }
+    if (summaryCount) summaryCount.textContent = `${streamers.length} checked`;
   }
 
   async function loadTwitch() { renderTwitch(await apiGet('/api/twitch/following', { timeout: 6000 })); }
 
   // ─────────── discord ───────────
   const DISCORD_ACT_TYPES = ["playing", "streaming", "listening", "watching", "custom", "competing"];
+
+  function fmtMinutes(minutes) {
+    const value = Math.max(0, Number(minutes) || 0);
+    if (value < 60) return `${value}m`;
+    const hours = Math.floor(value / 60);
+    const rest = value % 60;
+    return rest ? `${hours}h ${rest}m` : `${hours}h`;
+  }
 
   function renderDiscord(d) {
     if (!d) return;
@@ -1052,6 +1080,9 @@
     const av     = $('#discord-avatar');
     const lastEl = $('#discord-last');
     const tl     = $('#discord-timeline');
+    const statusText = $('#discord-status-text');
+    const statusNote = $('#discord-status-note');
+    const historySummary = $('#discord-history-summary');
 
     if (nameEl) nameEl.textContent = d.display_name || d.username;
     if (preEl) {
@@ -1065,6 +1096,21 @@
     }
 
     const act = d.current_activities?.[0];
+    const activityCount = (d.current_activities?.length ?? 0) + (d.spotify ? 1 : 0);
+    if (statusText) {
+      statusText.textContent = d.status || 'offline';
+      statusText.dataset.status = d.status || 'offline';
+    }
+    if (statusNote) {
+      if (activityCount) {
+        statusNote.textContent = `${activityCount} active signal${activityCount === 1 ? '' : 's'}`;
+      } else if (d.last_activity?.time_ago) {
+        statusNote.textContent = `last active ${d.last_activity.time_ago}`;
+      } else {
+        statusNote.textContent = 'no active sessions';
+      }
+    }
+
     if (actLbl && act) {
       actLbl.textContent = act.label || DISCORD_ACT_TYPES[act.type] || "playing";
     } else if (actLbl) {
@@ -1088,21 +1134,34 @@
         const la = d.last_activity;
         lastEl.textContent = `${la.label} — ${la.name} · ${la.duration}m · ${la.time_ago}`;
       } else {
-        lastEl.textContent = "—";
+        lastEl.textContent = "No recent activity recorded";
       }
     }
 
     if (tl && d.longest_activities?.length) {
       tl.replaceChildren();
+      const totalMinutes = d.longest_activities.reduce((sum, item) => sum + (Number(item.duration) || 0), 0);
+      const maxMinutes = Math.max(...d.longest_activities.map(item => Number(item.duration) || 0), 1);
+      if (historySummary) {
+        const count = d.longest_activities.length;
+        historySummary.textContent = `${count} session${count === 1 ? '' : 's'} · ${fmtMinutes(totalMinutes)} tracked`;
+      }
       d.longest_activities.forEach(h => {
         const li = document.createElement('li');
-        const tm = document.createElement('span'); tm.className = 'discord__t-time'; tm.textContent = `${h.duration}m`;
-        const ic = document.createElement('span'); ic.className = 'discord__t-icon'; ic.textContent = h.label === "listening" ? "🎧" : "▶";
-        const tx = document.createElement('span'); tx.className = 'discord__t-text'; tx.textContent = `${h.label} — ${h.name}`;
+        li.style.setProperty('--activity-width', `${Math.max(8, Math.round((Number(h.duration) || 0) / maxMinutes * 100))}%`);
+        const tm = document.createElement('span'); tm.className = 'discord__t-time'; tm.textContent = fmtMinutes(h.duration);
+        const ic = document.createElement('span'); ic.className = 'discord__t-icon'; ic.textContent = h.label === "listening" ? "♪" : "›";
+        const tx = document.createElement('span'); tx.className = 'discord__t-text';
+        const activityTitle = document.createElement('span'); activityTitle.className = 'discord__t-title';
+        activityTitle.textContent = `${h.label} · ${h.name}`;
+        const activityAge = document.createElement('span'); activityAge.className = 'discord__t-age';
+        activityAge.textContent = h.time_ago || '';
+        tx.append(activityTitle, activityAge);
         li.append(tm, ic, tx); tl.appendChild(li);
       });
     } else if (tl) {
       tl.replaceChildren();
+      if (historySummary) historySummary.textContent = 'no tracked sessions';
     }
   }
 
@@ -1122,8 +1181,13 @@
   function renderSteam(data) {
     const ul = $('.steam-list');
     if (!ul || !data) return;
+    const footer = $('.steam-list__footer');
     ul.replaceChildren();
-    if (!data.games?.length) { ul.innerHTML = '<li class="widget-empty">No recent games</li>'; return; }
+    if (!data.games?.length) {
+      ul.innerHTML = '<li class="widget-empty">No recent games</li>';
+      if (footer) footer.hidden = true;
+      return;
+    }
     const maxH = Math.max(...data.games.map(g => g.hours_total), 1);
     data.games.forEach(g => {
       const li = document.createElement('li');
@@ -1155,14 +1219,24 @@
       a.append(cover, main, bar); li.appendChild(a); ul.appendChild(li);
     });
 
-    // Last achievement
+    const roundHours = value => Math.round(value * 10) / 10;
+    const recentHours = roundHours(data.games.reduce((sum, game) => sum + (Number(game.hours_2weeks) || 0), 0));
+    const shelfHours = roundHours(data.games.reduce((sum, game) => sum + (Number(game.hours_total) || 0), 0));
+    const recentCount = $('#steam-recent-count');
+    const recentHoursEl = $('#steam-recent-hours');
+    const libraryHoursEl = $('#steam-library-hours');
+    if (recentCount) recentCount.textContent = String(data.games.length);
+    if (recentHoursEl) recentHoursEl.textContent = `${recentHours}h`;
+    if (libraryHoursEl) libraryHoursEl.textContent = `${shelfHours}h`;
+    if (footer) footer.hidden = false;
+
     const achEl = $('#steam-ach');
-    const achFooter = achEl?.closest('.steam-list__footer');
+    const achievement = achEl?.closest('.steam-list__achievement');
     if (achEl && data.achievement) {
       achEl.textContent = data.achievement;
-      if (achFooter) achFooter.hidden = false;
-    } else if (achFooter) {
-      achFooter.hidden = true;
+      if (achievement) achievement.hidden = false;
+    } else if (achievement) {
+      achievement.hidden = true;
     }
   }
 

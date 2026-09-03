@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <title>home — fiw</title>
   <link rel="stylesheet" href="styles.css?v=23" />
-  <link rel="stylesheet" href="tweaks.css?v=22" />
+  <link rel="stylesheet" href="tweaks.css?v=23" />
 </head>
 <body>
   <!-- atmospheric layers -->
@@ -151,6 +151,10 @@
           </div>
           <div class="discord__main">
             <div class="discord__name"><span id="discord-name">fiw</span></div>
+            <div class="discord__status-line">
+              <span class="discord__status-text" id="discord-status-text">offline</span>
+              <span class="discord__status-note" id="discord-status-note">checking presence</span>
+            </div>
             <div class="discord__activity">
               <span class="discord__act-label" id="discord-act-label">—</span>
               <span class="discord__act-name" id="discord-act-name"></span>
@@ -159,6 +163,10 @@
           </div>
         </div>
         <div class="discord__history">
+          <div class="discord__history-head">
+            <span class="discord__history-label">activity history</span>
+            <span class="discord__history-summary" id="discord-history-summary"></span>
+          </div>
           <div class="discord__history-label">last activity</div>
           <div class="discord__last" id="discord-last"></div>
           <div class="discord__history-label" style="margin-top:8px">longest today</div>
@@ -231,6 +239,10 @@
           <span class="card__eyebrow">following · <span id="twitch-live-count">0</span> live</span>
           <a class="card__source card__source--link" href="https://twitch.tv/directory/following">twitch ↗</a>
         </header>
+        <div class="twitch__summary">
+          <span id="twitch-summary-state">Checking channel activity</span>
+          <span id="twitch-summary-count"></span>
+        </div>
         <ul class="streamers"><li class="widget-empty">Twitch data unavailable</li></ul>
       </article>
       </section>
@@ -250,8 +262,15 @@
         </header>
         <ul class="steam-list"><li class="widget-empty">Steam data unavailable</li></ul>
         <div class="steam-list__footer" hidden>
-          <span class="steam-list__ach-label">last achievement</span>
-          <span class="steam-list__ach" id="steam-ach">—</span>
+          <div class="steam-list__summary">
+            <span><b id="steam-recent-count">0</b> recent games</span>
+            <span><b id="steam-recent-hours">0h</b> played in 2 weeks</span>
+            <span><b id="steam-library-hours">0h</b> across this shelf</span>
+          </div>
+          <div class="steam-list__achievement" hidden>
+            <span class="steam-list__ach-label">last achievement</span>
+            <span class="steam-list__ach" id="steam-ach"></span>
+          </div>
         </div>
       </article>
 <article data-pane="wishlist" hidden class="card card--wishlist" data-card="wishlist" style="--delay:7">
@@ -406,6 +425,6 @@
   <!-- confetti container -->
   <div class="confetti" id="confetti" aria-hidden="true"></div>
 
-  <script src="app.v2.js?v=24"></script>
+  <script src="app.v2.js?v=25"></script>
 </body>
 </html>

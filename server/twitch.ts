@@ -55,8 +55,20 @@ export async function getTwitchFollowing(): Promise<TwitchStreamer[] | null> {
       helix(`/streams?${streamQs}`, token),
     ]);
 
+    const broadcasterIds = (usersData.data ?? [])
+      .map((user: any) => user.id)
+      .filter(Boolean);
+    const channelsData = broadcasterIds.length
+      ? await helix(
+          `/channels?${broadcasterIds.map((id: string) => `broadcaster_id=${encodeURIComponent(id)}`).join("&")}`,
+          token,
+        )
+      : { data: [] };
+
     const liveMap = new Map<string, any>();
     for (const s of streamsData.data ?? []) liveMap.set(s.user_login.toLowerCase(), s);
+    const channelMap = new Map<string, any>();
+    for (const channel of channelsData.data ?? []) channelMap.set(channel.broadcaster_login.toLowerCase(), channel);
 
     const gameIds = [...new Set<string>(
       (streamsData.data ?? []).map((s: any) => s.game_id).filter(Boolean)
@@ -70,6 +82,7 @@ export async function getTwitchFollowing(): Promise<TwitchStreamer[] | null> {
     const result: TwitchStreamer[] = CHANNELS.map((ch) => {
       const info = (usersData.data ?? []).find((u: any) => u.login.toLowerCase() === ch);
       const stream = liveMap.get(ch);
+      const channel = channelMap.get(ch);
       if (stream) {
         const dur = Math.round((Date.now() - new Date(stream.started_at).getTime()) / 60000);
         return {
@@ -77,13 +90,20 @@ export async function getTwitchFollowing(): Promise<TwitchStreamer[] | null> {
           display_name: info?.display_name ?? ch,
           profile_image_url: info?.profile_image_url ?? "",
           live: true,
-          game: gameMap.get(stream.game_id) ?? stream.game_name,
-          title: stream.title,
+          game: gameMap.get(stream.game_id) ?? stream.game_name ?? channel?.game_name,
+          title: stream.title ?? channel?.title,
           viewers: stream.viewer_count,
           duration_min: dur,
         };
       }
-      return { login: ch, display_name: info?.display_name ?? ch, profile_image_url: info?.profile_image_url ?? "", live: false };
+      return {
+        login: ch,
+        display_name: info?.display_name ?? ch,
+        profile_image_url: info?.profile_image_url ?? "",
+        live: false,
+        game: channel?.game_name || undefined,
+        title: channel?.title || undefined,
+      };
     });
 
     // Live first (sorted by viewers), then offline
