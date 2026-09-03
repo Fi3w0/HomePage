@@ -510,6 +510,14 @@
 
   // ─────────── grouped workspace tabs ───────────
   function bindWorkspaceTabs() {
+    const offlineToggle = $('#twitch-offline-toggle');
+    offlineToggle?.addEventListener('click', () => {
+      const workspace = offlineToggle.closest('[data-workspace]');
+      const expanded = offlineToggle.getAttribute('aria-expanded') !== 'true';
+      offlineToggle.setAttribute('aria-expanded', expanded ? 'true' : 'false');
+      offlineToggle.textContent = expanded ? 'hide offline' : 'show offline';
+      workspace?.setAttribute('data-show-offline', expanded ? 'true' : 'false');
+    });
     $$('.workspace-tabs').forEach(tablist => {
       const workspace = tablist.closest('[data-workspace]');
       tablist.addEventListener('click', event => {
@@ -1016,6 +1024,12 @@
     });
 
     const liveN = streamers.filter(s => s.live).length;
+    if (liveN === 0) {
+      const empty = document.createElement('li');
+      empty.className = 'widget-empty live-empty';
+      empty.textContent = 'Nobody is live · ' + streamers.length + ' followed offline';
+      ul.prepend(empty);
+    }
     const cnt = $('#twitch-live-count'); if (cnt) cnt.textContent = String(liveN);
   }
 
