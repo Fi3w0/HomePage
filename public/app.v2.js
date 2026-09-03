@@ -1063,7 +1063,7 @@
   const DISCORD_ACT_TYPES = ["playing", "streaming", "listening", "watching", "custom", "competing"];
 
   function fmtMinutes(minutes) {
-    const value = Math.max(0, Number(minutes) || 0);
+    const value = Math.max(0, Math.round(Number(minutes) || 0));
     if (value < 60) return `${value}m`;
     const hours = Math.floor(value / 60);
     const rest = value % 60;
