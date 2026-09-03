@@ -7,95 +7,86 @@
   const $  = (s, r = document) => r.querySelector(s);
   const $$ = (s, r = document) => Array.from(r.querySelectorAll(s));
 
-  // ─────────── settings ───────────
-  const KEY = 'home-page.settings.v3';
+  // ─────────── settings v4 ───────────
+  const KEY = 'home-page.settings.v4';
+  const LEGACY_KEY = 'home-page.settings.v3';
+  const DARK_THEMES = new Set(['obsidian','nord','tokyo-night','gruvbox','everforest','rose-pine','catppuccin']);
   const defaults = {
-    theme: 'obsidian', name: 'fiw', dek: '',
-    seconds: false, hour12: false, grain: false, bgAnim: false, compact: false, autoNight: false,
-    searchProvider: 'google', searchHistory: true, searchDefaultsVersion: 1,
-    confetti: false, cursor: false, tilt: false,
-    comicSans: false, rainbow: false, upsideDown: false, wiggle: false,
-    tiny: false, chonky: false, crt: false, typewriter: false,
-    snow: false, party: false,
-    rock: false, rockName: 'steve',
-    accent: '', font: 'default', radius: 'default', pageWidth: 'default',
-    greetingStyle: 'formal',
-    widgets: {
-      spotify:true, discord:true, github:true, twitch:true,
-      steam:true, mc:true, wishlist:true, docker:true, 'news-tech':true, 'news-games':true,
-    },
+    version: 4, profile: 'cockpit', theme: 'obsidian', name: 'fiw', dek: '',
+    seconds: false, hour12: false, compact: false,
+    searchProvider: 'google', searchHistory: true,
+    widgets: { spotify:true, discord:true, github:true, twitch:true, steam:true, mc:true, wishlist:true, docker:true, 'news-tech':true, 'news-games':true },
     quicklinks: [
-      { label: 'github', url: 'https://github.com', color: '#a78bfa' },
-      { label: 'youtube', url: 'https://youtube.com', color: '#ef4444' },
-      { label: 'reddit', url: 'https://reddit.com', color: '#fb923c' },
-      { label: 'mail', url: 'https://mail.google.com', color: '#60a5fa' },
-      { label: 'claude', url: 'https://claude.ai', color: '#d97706' },
-      { label: 'twitch', url: 'https://twitch.tv', color: '#c084fc' },
-      { label: 'hn', url: 'https://news.ycombinator.com', color: '#f97316' },
+      { label:'github', url:'https://github.com', color:'#a78bfa' },
+      { label:'youtube', url:'https://youtube.com', color:'#ef4444' },
+      { label:'reddit', url:'https://reddit.com', color:'#fb923c' },
+      { label:'mail', url:'https://mail.google.com', color:'#60a5fa' },
+      { label:'claude', url:'https://claude.ai', color:'#d97706' },
+      { label:'twitch', url:'https://twitch.tv', color:'#c084fc' },
+      { label:'hn', url:'https://news.ycombinator.com', color:'#f97316' },
     ],
   };
-  const load = () => {
+  function load() {
     try {
-      const raw = JSON.parse(localStorage.getItem(KEY) || '{}');
-      const loaded = { ...defaults, ...raw, widgets: { ...defaults.widgets, ...(raw.widgets || {}) } };
-      if (!raw.searchDefaultsVersion) { loaded.searchProvider = 'google'; loaded.searchDefaultsVersion = 1; }
-      return loaded;
-    } catch { return { ...defaults }; }
-  };
+      const current = JSON.parse(localStorage.getItem(KEY) || 'null');
+      if (current) return { ...defaults, ...current, widgets:{ ...defaults.widgets, ...(current.widgets || {}) } };
+      const legacy = JSON.parse(localStorage.getItem(LEGACY_KEY) || 'null');
+      if (!legacy) return structuredClone(defaults);
+      return {
+        ...structuredClone(defaults),
+        name: legacy.name || defaults.name,
+        dek: legacy.dek || '',
+        theme: DARK_THEMES.has(legacy.theme) ? legacy.theme : defaults.theme,
+        seconds: !!legacy.seconds,
+        hour12: !!legacy.hour12,
+        compact: !!legacy.compact,
+        searchProvider: legacy.searchProvider || 'google',
+        searchHistory: legacy.searchHistory !== false,
+        widgets: { ...defaults.widgets, ...(legacy.widgets || {}) },
+        quicklinks: Array.isArray(legacy.quicklinks) ? legacy.quicklinks : defaults.quicklinks,
+      };
+    } catch { return structuredClone(defaults); }
+  }
   const save = () => localStorage.setItem(KEY, JSON.stringify(state));
   const state = load();
 
-  // ─────────── apply ───────────
-  function apply() {
-    const html = document.documentElement;
-    html.setAttribute('data-theme',      state.theme);
-    html.setAttribute('data-seconds',    state.seconds   ? 'on' : 'off');
-    html.setAttribute('data-grain',      state.grain     ? 'on' : 'off');
-    html.setAttribute('data-bg-anim',    state.bgAnim    ? 'on' : 'off');
-    html.setAttribute('data-compact',    state.compact   ? 'on' : 'off');
-    html.setAttribute('data-tilt',       state.tilt      ? 'on' : 'off');
-    html.setAttribute('data-comic',      state.comicSans ? 'on' : 'off');
-    html.setAttribute('data-rainbow',    state.rainbow   ? 'on' : 'off');
-    html.setAttribute('data-flip',       state.upsideDown? 'on' : 'off');
-    html.setAttribute('data-wiggle',     state.wiggle    ? 'on' : 'off');
-    html.setAttribute('data-tiny',       state.tiny      ? 'on' : 'off');
-    html.setAttribute('data-chonky',     state.chonky    ? 'on' : 'off');
-    html.setAttribute('data-crt',        state.crt       ? 'on' : 'off');
-    html.setAttribute('data-typewriter', state.typewriter? 'on' : 'off');
-    html.setAttribute('data-snow',       state.snow      ? 'on' : 'off');
-    html.setAttribute('data-party',      state.party     ? 'on' : 'off');
-    html.setAttribute('data-font',       state.font      || 'default');
-    html.setAttribute('data-radius',     state.radius    || 'default');
-    html.setAttribute('data-page-width', state.pageWidth || 'default');
-
-    applyAutoTheme();
-
-    if (state.accent) html.style.setProperty('--accent-override', state.accent);
-    else html.style.removeProperty('--accent-override');
-
-    for (const [k, v] of Object.entries(state.widgets)) {
-      const el = document.querySelector(`[data-card="${k}"]`);
-      if (el) el.hidden = !v;
-    }
-    reflowTiles();
-
-    $$('.theme-card').forEach(b =>
-      b.setAttribute('aria-current', b.dataset.themeSet === state.theme ? 'true' : 'false')
-    );
-
-    const gn = $('#greeting-name'); if (gn) gn.textContent = state.name || 'fiw';
-    const dekEl = $('#dek'); if (dekEl && state.dek) dekEl.textContent = state.dek;
-
-    renderRock();
-    updateGreeting();
+  function updateWorkspaceVisibility() {
+    $('[data-workspace]').forEach(workspace => {
+      const cards = $('[data-card]', workspace);
+      const enabled = cards.filter(card => card.dataset.enabled !== 'false');
+      workspace.hidden = cards.length > 0 && enabled.length === 0;
+      const panes = cards.filter(card => card.dataset.pane);
+      if (!panes.length || !enabled.length) return;
+      let selected = workspace.querySelector('[data-tab][aria-selected="true"]')?.dataset.tab;
+      if (!enabled.some(card => card.dataset.pane === selected)) selected = enabled[0].dataset.pane;
+      $('[data-tab]', workspace).forEach(tab => tab.setAttribute('aria-selected', tab.dataset.tab === selected ? 'true' : 'false'));
+      panes.forEach(pane => { pane.hidden = pane.dataset.enabled === 'false' || pane.dataset.pane !== selected; });
+    });
   }
 
-  // ─────────── night owl auto-theme ───────────
-  function applyAutoTheme() {
-    if (!state.autoNight) return;
-    const h = new Date().getHours();
-    const isNight = h >= 22 || h < 6;
-    if (isNight) document.documentElement.setAttribute('data-theme', 'tokyo-night');
+  function apply() {
+    const html = document.documentElement;
+    html.dataset.theme = DARK_THEMES.has(state.theme) ? state.theme : 'obsidian';
+    html.dataset.profile = ['cockpit','hearth','vector'].includes(state.profile) ? state.profile : 'cockpit';
+    html.dataset.seconds = state.seconds ? 'on' : 'off';
+    html.dataset.compact = state.compact ? 'on' : 'off';
+    for (const [key, enabled] of Object.entries(state.widgets)) {
+      const card = document.querySelector(`[data-card="${key}"]`);
+      if (card) {
+        card.dataset.enabled = enabled ? 'true' : 'false';
+        if (!card.dataset.pane) card.hidden = !enabled;
+        else {
+          const selected = card.closest('[data-workspace]')?.querySelector('[data-tab][aria-selected="true"]')?.dataset.tab;
+          card.hidden = !enabled || card.dataset.pane !== selected;
+        }
+      }
+    }
+    updateWorkspaceVisibility();
+    $$('.theme-card').forEach(button => button.setAttribute('aria-current', button.dataset.themeSet === state.theme ? 'true' : 'false'));
+    $$('.profile-card').forEach(button => button.setAttribute('aria-current', button.dataset.profileSet === state.profile ? 'true' : 'false'));
+    const name = $('#greeting-name'); if (name) name.textContent = state.name || 'fiw';
+    const dek = $('#dek'); if (dek && state.dek) dek.textContent = state.dek;
+    updateGreeting();
   }
 
   // ─────────── clock ───────────
@@ -186,184 +177,70 @@
     }
   }
 
-  // ─────────── tiling reflow ───────────
-  // row 1: spotify(5) + discord(4) + github(3)  = 12
-  // row 2: twitch(5)  + mc(3)                    = 12
-  // row 3: steam(4)   + wishlist(4)+ docker(4)  = 12
-  // row 4: news-tech(6) + news-games(6)         = 12
-  const TILE_PREFS = {
-    spotify:      { cols: 7, rows: 2, order:  1 },
-    github:       { cols: 5, rows: 2, order:  2 },
-    discord:      { cols: 6, rows: 2, order:  3 },
-    twitch:       { cols: 6, rows: 2, order:  4 },
-    mc:           { cols: 4, rows: 2, order:  6 },
-    steam:        { cols: 4, rows: 2, order:  7 },
-    wishlist:     { cols: 4, rows: 2, order:  8 },
-    docker:       { cols: 4, rows: 2, order:  9 },
-    'news-tech':  { cols: 6, rows: 2, order: 10 },
-    'news-games': { cols: 6, rows: 2, order: 11 },
-  };
+  // ─────────── preset-zone layout editing ───────────
+  const LAYOUT_KEY = 'home-page.layout.v3';
+  const DEFAULT_ORDERS = { primary:['github','spotify','discord'], secondary:['home','live','games','reading'] };
 
-  function packRows(cards, totalCols = 12) {
-    const rows = [];
-    let row = [], used = 0;
-    for (const c of cards) {
-      const w = Math.min(c.cols, totalCols);
-      if (used + w > totalCols) { rows.push(row); row = []; used = 0; }
-      row.push({ ...c, cols: w });
-      used += w;
-    }
-    if (row.length) rows.push(row);
-    for (const r of rows) {
-      let leftover = totalCols - r.reduce((s,c) => s + c.cols, 0);
-      if (leftover <= 0) continue;
-      const sorted = [...r].sort((a,b) => b.cols - a.cols);
-      let i = 0;
-      while (leftover-- > 0) sorted[(i++) % sorted.length].cols += 1;
-    }
-    return rows;
-  }
-
-  function reflowTiles() {
-    const bento = document.querySelector('.bento');
-    if (!bento) return;
-    const visible = Object.entries(TILE_PREFS)
-      .map(([key, pref]) => ({ key, el: document.querySelector(`[data-card="${key}"]`), ...pref }))
-      .filter(c => c.el && !c.el.hidden);
-    if (!visible.length) return;
-    visible.sort((a,b) => a.order - b.order);
-
-    if (window.innerWidth <= 720) {
-      visible.forEach(c => {
-        ['data-tile-cols','data-tile-rows','data-tile-order'].forEach(a => c.el.removeAttribute(a));
-        ['--tile-cols','--tile-rows','--tile-order'].forEach(p => c.el.style.removeProperty(p));
-      });
-      return;
-    }
-
-    const rows = packRows(visible.map(v => ({ key:v.key, cols:v.cols, rows:v.rows })));
-    let order = 1;
-    for (const r of rows) {
-      for (const c of r) {
-        const v = visible.find(x => x.key === c.key);
-        v.el.setAttribute('data-tile-cols', '');
-        v.el.setAttribute('data-tile-rows', '');
-        v.el.setAttribute('data-tile-order', '');
-        v.el.style.setProperty('--tile-cols', c.cols);
-        v.el.style.setProperty('--tile-rows', c.rows);
-        v.el.style.setProperty('--tile-order', order++);
-      }
-    }
-  }
-
-  let reflowRaf = 0;
-  window.addEventListener('resize', () => {
-    cancelAnimationFrame(reflowRaf);
-    reflowRaf = requestAnimationFrame(reflowTiles);
-  });
-
-  // ─────────── layout persistence ───────────
-  const LAYOUT_KEY = 'home-page.layout.v2';
-
-  function saveLayout() {
-    const order = Object.entries(TILE_PREFS)
-      .sort((a,b) => a[1].order - b[1].order)
-      .map(([k]) => k);
-    localStorage.setItem(LAYOUT_KEY, JSON.stringify(order));
-  }
-
-  function loadLayout() {
-    try {
-      const saved = JSON.parse(localStorage.getItem(LAYOUT_KEY) || 'null');
-      if (!Array.isArray(saved)) return;
-      saved.forEach((key, i) => { if (TILE_PREFS[key]) TILE_PREFS[key].order = i + 1; });
-    } catch {}
-  }
-
-  // ─────────── edit mode (drag-and-drop reorder) ───────────
-  let editActive = false;
-  let dragSrc = null;
-
-  function enterEditMode() {
-    editActive = true;
-    document.documentElement.setAttribute('data-edit', 'on');
-    const editBtn = $('#edit-btn');
-    if (editBtn) editBtn.setAttribute('aria-pressed', 'true');
-    $$('[data-card]').forEach(card => {
-      if (card.hidden) return;
-      card.setAttribute('draggable', 'true');
-      card.addEventListener('dragstart',  onDragStart);
-      card.addEventListener('dragend',    onDragEnd);
-      card.addEventListener('dragover',   onDragOver);
-      card.addEventListener('dragleave',  onDragLeave);
-      card.addEventListener('drop',       onDrop);
+  function applyZoneOrder(zoneName, keys) {
+    const zone = document.querySelector(`[data-zone="${zoneName}"]`);
+    if (!zone) return;
+    keys.forEach((key, index) => {
+      const item = zone.querySelector(`:scope > [data-layout-item="${key}"]`);
+      if (item) item.style.order = String(index);
     });
   }
+  function loadLayout() {
+    let order = DEFAULT_ORDERS;
+    try {
+      const saved = JSON.parse(localStorage.getItem(LAYOUT_KEY) || 'null');
+      if (saved?.primary && saved?.secondary) order = saved;
+    } catch {}
+    applyZoneOrder('primary', order.primary);
+    applyZoneOrder('secondary', order.secondary);
+  }
+  function saveLayout() {
+    const result = {};
+    $$('[data-zone]').forEach(zone => {
+      result[zone.dataset.zone] = Array.from(zone.children)
+        .filter(item => item.matches('[data-layout-item]'))
+        .sort((a,b) => Number(a.style.order || 0) - Number(b.style.order || 0))
+        .map(item => item.dataset.layoutItem);
+    });
+    localStorage.setItem(LAYOUT_KEY, JSON.stringify(result));
+  }
+  function reflowTiles() { updateWorkspaceVisibility(); }
 
+  let editActive = false;
+  let dragSrc = null;
+  function layoutItems() { return $$('[data-zone] > [data-layout-item]'); }
+  function enterEditMode() {
+    editActive = true;
+    document.documentElement.dataset.edit = 'on';
+    $('#edit-btn')?.setAttribute('aria-pressed','true');
+    layoutItems().forEach(item => { item.draggable = true; });
+  }
   function exitEditMode() {
     editActive = false;
     document.documentElement.removeAttribute('data-edit');
-    const editBtn = $('#edit-btn');
-    if (editBtn) editBtn.setAttribute('aria-pressed', 'false');
-    $$('[data-card]').forEach(card => {
-      card.removeAttribute('draggable');
-      card.removeEventListener('dragstart',  onDragStart);
-      card.removeEventListener('dragend',    onDragEnd);
-      card.removeEventListener('dragover',   onDragOver);
-      card.removeEventListener('dragleave',  onDragLeave);
-      card.removeEventListener('drop',       onDrop);
-      card.classList.remove('card--drag-over', 'card--dragging');
-    });
+    $('#edit-btn')?.setAttribute('aria-pressed','false');
+    layoutItems().forEach(item => { item.draggable = false; item.classList.remove('is-dragging','is-drag-over'); });
   }
-
-  function onDragStart(e) {
-    dragSrc = this;
-    e.dataTransfer.effectAllowed = 'move';
-    setTimeout(() => this.classList.add('card--dragging'), 0);
-  }
-  function onDragEnd() {
-    this.classList.remove('card--dragging');
-    $$('.card--drag-over').forEach(c => c.classList.remove('card--drag-over'));
-    dragSrc = null;
-  }
-  function onDragOver(e) {
-    e.preventDefault();
-    e.dataTransfer.dropEffect = 'move';
-    if (this !== dragSrc) this.classList.add('card--drag-over');
-  }
-  function onDragLeave() { this.classList.remove('card--drag-over'); }
-  function onDrop(e) {
-    e.preventDefault();
-    this.classList.remove('card--drag-over');
-    if (!dragSrc || dragSrc === this) return;
-    const srcKey = dragSrc.dataset.card;
-    const dstKey = this.dataset.card;
-    if (!TILE_PREFS[srcKey] || !TILE_PREFS[dstKey]) return;
-    // Insert src before dst: shift orders
-    const srcOrder = TILE_PREFS[srcKey].order;
-    const dstOrder = TILE_PREFS[dstKey].order;
-    if (srcOrder < dstOrder) {
-      // moving forward: shift everything between src+1..dst down by 1
-      for (const p of Object.values(TILE_PREFS)) {
-        if (p.order > srcOrder && p.order <= dstOrder) p.order -= 1;
-      }
-    } else {
-      // moving backward: shift everything between dst..src-1 up by 1
-      for (const p of Object.values(TILE_PREFS)) {
-        if (p.order >= dstOrder && p.order < srcOrder) p.order += 1;
-      }
-    }
-    TILE_PREFS[srcKey].order = dstOrder;
-    saveLayout();
-    reflowTiles();
-  }
-
   function bindEditMode() {
-    const btn = $('#edit-btn');
-    if (!btn) return;
-    btn.addEventListener('click', () => {
-      if (editActive) exitEditMode();
-      else enterEditMode();
+    $('#edit-btn')?.addEventListener('click', () => editActive ? exitEditMode() : enterEditMode());
+    layoutItems().forEach(item => {
+      item.addEventListener('dragstart', event => { if (!editActive) return event.preventDefault(); dragSrc = item; item.classList.add('is-dragging'); event.dataTransfer.effectAllowed = 'move'; });
+      item.addEventListener('dragend', () => { item.classList.remove('is-dragging'); $$('.is-drag-over').forEach(el => el.classList.remove('is-drag-over')); dragSrc = null; });
+      item.addEventListener('dragover', event => { if (!dragSrc || dragSrc.parentElement !== item.parentElement) return; event.preventDefault(); item.classList.add('is-drag-over'); });
+      item.addEventListener('dragleave', () => item.classList.remove('is-drag-over'));
+      item.addEventListener('drop', event => {
+        event.preventDefault(); item.classList.remove('is-drag-over');
+        if (!dragSrc || dragSrc === item || dragSrc.parentElement !== item.parentElement) return;
+        const siblings = Array.from(item.parentElement.children).filter(el => el.matches('[data-layout-item]')).sort((a,b) => Number(a.style.order || 0) - Number(b.style.order || 0));
+        const from = siblings.indexOf(dragSrc); const to = siblings.indexOf(item);
+        siblings.splice(from,1); siblings.splice(to,0,dragSrc);
+        siblings.forEach((el,index) => { el.style.order = String(index); });
+        saveLayout();
+      });
     });
   }
 
@@ -421,8 +298,9 @@
   // ─────────── wishlist ───────────
   function renderWishlist(data) {
     const ul = $('#wishlist-list');
-    if (!ul || !data?.items?.length) return;
+    if (!ul || !data) return;
     ul.replaceChildren();
+    if (!data.items?.length) { ul.innerHTML = '<li class="widget-empty">Wishlist is empty</li>'; return; }
     data.items.forEach(w => {
       const li = document.createElement('li');
       const a  = document.createElement('a');
@@ -470,13 +348,22 @@
 
   function renderNews(data, listId, timeId) {
     const ol = document.getElementById(listId);
-    if (!ol || !data?.items?.length) return;
+    if (!ol || !data) return;
     ol.replaceChildren();
+    if (!data.items?.length) { ol.innerHTML = '<li class="widget-empty">Nothing new here</li>'; return; }
     data.items.forEach(item => {
       const li = document.createElement('li'); li.className = 'news__item';
       const src = document.createElement('span'); src.className = 'news__src'; src.textContent = item.source;
       const a   = document.createElement('a');   a.className = 'news__title'; a.href = item.url;
       a.textContent = item.title;
+      const openedKey = 'home-page.opened-news.v1';
+      let opened = []; try { opened = JSON.parse(localStorage.getItem(openedKey) || '[]'); } catch {}
+      if (opened.includes(item.url)) li.classList.add('is-opened');
+      a.addEventListener('click', () => {
+        const next = [item.url, ...opened.filter(url => url !== item.url)].slice(0, 200);
+        localStorage.setItem(openedKey, JSON.stringify(next));
+        li.classList.add('is-opened');
+      });
       const t   = document.createElement('span'); t.className = 'news__time'; t.textContent = fmtAge(item.age_min);
       li.append(src, a, t); ol.appendChild(li);
     });
@@ -621,6 +508,19 @@
     updateProvider();
   }
 
+  // ─────────── grouped workspace tabs ───────────
+  function bindWorkspaceTabs() {
+    $('.workspace-tabs').forEach(tablist => {
+      const workspace = tablist.closest('[data-workspace]');
+      tablist.addEventListener('click', event => {
+        const button = event.target.closest('[data-tab]');
+        if (!button) return;
+        $('[data-tab]', tablist).forEach(tab => tab.setAttribute('aria-selected', tab === button ? 'true' : 'false'));
+        $('[data-pane]', workspace).forEach(pane => { pane.hidden = pane.dataset.pane !== button.dataset.tab; });
+      });
+    });
+  }
+
   // ─────────── settings panel ───────────
   function bindPanel() {
     const panel = $('#panel');
@@ -630,8 +530,11 @@
     $$('[data-close]', panel).forEach(el => el.addEventListener('click', close));
     document.addEventListener('keydown', e => { if (e.key === 'Escape') close(); });
 
-    $$('[data-theme-set]').forEach(b => {
+    $('[data-theme-set]').forEach(b => {
       b.addEventListener('click', () => { state.theme = b.dataset.themeSet; save(); apply(); });
+    });
+    $('[data-profile-set]').forEach(b => {
+      b.addEventListener('click', () => { state.profile = b.dataset.profileSet; save(); apply(); });
     });
 
     $$('[data-setting]', panel).forEach(el => {
@@ -650,8 +553,13 @@
 
     $('#reset-btn').addEventListener('click', () => {
       if (!confirm('reset all settings?')) return;
-      localStorage.removeItem(KEY);
-      Object.assign(state, JSON.parse(JSON.stringify(defaults)));
+      for (let i = localStorage.length - 1; i >= 0; i--) {
+        const key = localStorage.key(i);
+        if (key?.startsWith('home-page.')) localStorage.removeItem(key);
+      }
+      Object.assign(state, structuredClone(defaults));
+      applyZoneOrder('primary', DEFAULT_ORDERS.primary);
+      applyZoneOrder('secondary', DEFAULT_ORDERS.secondary);
       save(); apply();
       renderQuicklinks();
       // re-bind panel after defaults restore
@@ -805,20 +713,47 @@
     if (dek && !state.dek) dek.innerHTML = DEKS[Math.floor(Math.random() * DEKS.length)];
   }
 
-  // ─────────── api helper ───────────
-  // Returns parsed JSON on 2xx, null on anything else — every provider uses this
-  // so the page never breaks when a provider is unwired or down.
+  // ─────────── API lifecycle: loading / ready / stale / error ───────────
+  const API_CACHE_KEY = 'home-page.api-cache.v1:';
+  const API_TARGETS = {
+    '/api/github/activity':['github'], '/api/spotify/data':['spotify'], '/api/discord/presence':['discord'],
+    '/api/twitch/following':['twitch'], '/api/mc/status':['mc'], '/api/docker/list':['docker'],
+    '/api/steam/recent':['steam'], '/api/steam/wishlist':['wishlist'],
+    '/api/news/tech':['news-tech'], '/api/news/games':['news-games'],
+  };
+  const apiFailures = new Map();
+  function setApiState(path, status, at = Date.now()) {
+    (API_TARGETS[path] || []).forEach(key => {
+      const card = document.querySelector(`[data-card="${key}"]`);
+      if (!card) return;
+      card.dataset.state = status;
+      card.dataset.updated = String(at);
+    });
+  }
+  function cachedApi(path) {
+    try { return JSON.parse(localStorage.getItem(API_CACHE_KEY + path) || 'null'); } catch { return null; }
+  }
   async function apiGet(path, { timeout = 4000 } = {}) {
+    setApiState(path, 'loading');
     try {
       const ctl = new AbortController();
-      const t   = setTimeout(() => ctl.abort(), timeout);
-      const r   = await fetch(path, { signal: ctl.signal, headers: { accept: 'application/json' } });
-      clearTimeout(t);
-      if (!r.ok) return null;
-      return await r.json();
-    } catch { return null; }
+      const timer = setTimeout(() => ctl.abort(), timeout);
+      const response = await fetch(path, { signal:ctl.signal, headers:{ accept:'application/json' } });
+      clearTimeout(timer);
+      if (!response.ok) throw new Error(String(response.status));
+      const data = await response.json();
+      const entry = { at:Date.now(), data };
+      try { localStorage.setItem(API_CACHE_KEY + path, JSON.stringify(entry)); } catch {}
+      apiFailures.set(path, 0); setApiState(path, 'ready', entry.at);
+      return data;
+    } catch {
+      apiFailures.set(path, (apiFailures.get(path) || 0) + 1);
+      const cached = cachedApi(path);
+      if (cached?.data) { setApiState(path, 'stale', cached.at); return cached.data; }
+      setApiState(path, 'error'); return null;
+    }
   }
-  window.api = { get: apiGet };
+  window.api = { get:apiGet };
 
   // ─────────── minecraft ───────────
   function renderMc(d) {
@@ -904,14 +839,19 @@
     const ul = $('.gh__commits');
     if (!ul) return;
     ul.replaceChildren();
-    (d.commits ?? []).slice(0, 4).forEach(c => {
+    (d.commits ?? []).slice(0, 8).forEach(c => {
       const li = document.createElement('li');
       const a  = document.createElement('a');
       a.href = c.url; a.target = '_blank'; a.rel = 'noopener';
-      const sha  = document.createElement('span'); sha.className  = 'gh__sha';  sha.textContent = c.sha;
-      const msg  = document.createElement('span'); msg.className  = 'gh__msg';  msg.textContent = c.message;
+      const main = document.createElement('span'); main.className = 'gh__commit-main';
+      const msg = document.createElement('span'); msg.className = 'gh__msg'; msg.textContent = c.message;
+      const details = document.createElement('span'); details.className = 'gh__commit-details';
+      const sha = document.createElement('span'); sha.className = 'gh__sha'; sha.textContent = c.sha;
+      const branch = document.createElement('span'); branch.className = 'gh__branch'; branch.textContent = c.branch || 'default';
+      const time = document.createElement('time'); time.className = 'gh__time'; time.textContent = c.authored_at ? fmtTimeAgo(c.authored_at) : '';
+      details.append(sha, branch, time); main.append(msg, details);
       const repo = document.createElement('span'); repo.className = 'gh__repo'; repo.textContent = c.repo;
-      a.append(sha, msg, repo); li.appendChild(a); ul.appendChild(li);
+      a.append(main, repo); li.appendChild(a); ul.appendChild(li);
     });
 
     // Update github link to user profile
@@ -993,8 +933,9 @@
       recentList.replaceChildren();
       d.recent.forEach((t, i) => {
         const li = document.createElement('li');
-        const a = document.createElement('div');
+        const a = document.createElement(t.url ? 'a' : 'div');
         a.className = 'recent-track';
+        if (t.url) { a.href = t.url; a.target = '_blank'; a.rel = 'noopener'; }
         const cover = document.createElement('span');
         cover.className = 'recent-tracks__cover';
         cover.classList.toggle('no-art', !t.album_art_url);
@@ -1029,10 +970,10 @@
   }
 
   function renderTwitch(streamers) {
-    if (!streamers?.length) return;
     const ul = $('.streamers');
-    if (!ul) return;
+    if (!ul || !streamers) return;
     ul.replaceChildren();
+    if (!streamers.length) { ul.innerHTML = '<li class="widget-empty">Nobody is live</li>'; return; }
     const palette = [
       ['#7c3aed','#ec4899'],['#0e7490','#22d3ee'],['#1e40af','#60a5fa'],
       ['#92400e','#fbbf24'],['#065f46','#6ee7b7'],['#7c2d12','#f97316'],
@@ -1041,6 +982,7 @@
     streamers.forEach((s, i) => {
       const [c1, c2] = palette[i % palette.length];
       const li = document.createElement('li');
+      li.dataset.offline = s.live ? 'false' : 'true';
       const a  = document.createElement('a');
       a.href = `https://twitch.tv/${s.login}`; a.target = '_blank'; a.rel = 'noopener';
       a.className = `streamer${s.live ? ' streamer--live' : ''}`;
@@ -1160,10 +1102,10 @@
   }
 
   function renderSteam(data) {
-    if (!data?.games?.length) return;
     const ul = $('.steam-list');
-    if (!ul) return;
+    if (!ul || !data) return;
     ul.replaceChildren();
+    if (!data.games?.length) { ul.innerHTML = '<li class="widget-empty">No recent games</li>'; return; }
     const maxH = Math.max(...data.games.map(g => g.hours_total), 1);
     data.games.forEach(g => {
       const li = document.createElement('li');
@@ -1208,48 +1150,60 @@
 
   async function loadSteam() { renderSteam(await apiGet('/api/steam/recent', { timeout: 8000 })); }
 
-  // ─────────── weather chart line ───────────
-  // ─────────── page visibility — pause bg animations when hidden ───────────
-  function handleVisibility() {
-    const state = document.hidden ? 'paused' : 'running';
-    document.querySelectorAll('.bg-mesh, .bg-aurora').forEach(el => {
-      el.style.animationPlayState = state;
-    });
+  // ─────────── visibility-aware provider scheduler ───────────
+  const providerTimers = new Set();
+  function failureDelay(paths, base) {
+    const failures = Math.max(0, ...paths.map(path => apiFailures.get(path) || 0));
+    return Math.min(base * Math.pow(2, Math.min(failures, 4)), 30 * 60_000);
   }
-  document.addEventListener('visibilitychange', handleVisibility);
+  function scheduleProvider(run, paths, base) {
+    let stopped = false;
+    const tick = async () => {
+      if (!document.hidden) await run();
+      if (!stopped) {
+        const timer = setTimeout(tick, document.hidden ? base : failureDelay(paths, base));
+        providerTimers.add(timer);
+      }
+    };
+    tick();
+    return () => { stopped = true; };
+  }
+  function startProviders() {
+    scheduleProvider(loadMc, ['/api/mc/status'], 30_000);
+    scheduleProvider(loadSpotify, ['/api/spotify/data'], 30_000);
+    scheduleProvider(loadDiscord, ['/api/discord/presence'], 60_000);
+    scheduleProvider(loadTwitch, ['/api/twitch/following'], 90_000);
+    scheduleProvider(loadGithub, ['/api/github/activity'], 5 * 60_000);
+    scheduleProvider(loadSteam, ['/api/steam/recent'], 15 * 60_000);
+    scheduleProvider(loadWishlist, ['/api/steam/wishlist'], 30 * 60_000);
+    scheduleProvider(loadNews, ['/api/news/tech','/api/news/games'], 15 * 60_000);
+    scheduleProvider(loadDocker, ['/api/docker/list'], 30_000);
+    scheduleProvider(pingHealth, ['/api/health'], 30_000);
+  }
+  let wasHidden = false;
+  document.addEventListener('visibilitychange', () => {
+    if (document.hidden) { wasHidden = true; return; }
+    if (wasHidden) {
+      wasHidden = false;
+      Promise.allSettled([loadMc(), loadSpotify(), loadDiscord(), loadTwitch(), loadGithub(), loadSteam(), loadWishlist(), loadNews(), loadDocker(), pingHealth()]);
+    }
+  });
 
-  // ─────────── health ping → colophon ───────────
   async function pingHealth() {
     const el = $('#last-sync');
-    const h  = await apiGet('/api/health', { timeout: 2500 });
-    if (el) el.textContent = h?.ok ? 'just now · api ok' : 'offline · data unavailable';
+    const health = await apiGet('/api/health', { timeout:2500 });
+    if (el) el.textContent = health?.ok ? 'just now · api ok' : 'offline · cached view';
   }
 
-  function tickSync() {
-    pingHealth();
-    setInterval(pingHealth, 30_000);
-  }
-
-
-  // ─────────── idle home mode ───────────
+  // ─────────── five-minute dim-home mode ───────────
   function bindIdleMode() {
-    const idle = $('#idle-home');
-    const idleTime = $('#idle-time');
-    const idleDate = $('#idle-date');
-    if (!idle || !idleTime || !idleDate) return;
     let timer;
-    const paint = () => {
-      const now = new Date();
-      idleTime.textContent = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-      idleDate.textContent = now.toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' });
-    };
     const wake = () => {
       document.documentElement.removeAttribute('data-idle');
       clearTimeout(timer);
-      timer = setTimeout(() => { paint(); document.documentElement.setAttribute('data-idle', 'on'); }, 180000);
+      timer = setTimeout(() => document.documentElement.setAttribute('data-idle','on'), 5 * 60_000);
     };
-    ['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach(type => document.addEventListener(type, wake, { passive: true }));
-    setInterval(() => { if (document.documentElement.dataset.idle === 'on') paint(); }, 30000);
+    ['pointerdown','keydown','wheel','touchstart'].forEach(type => document.addEventListener(type, wake, { passive:true }));
     wake();
   }
 
@@ -1259,38 +1213,17 @@
     apply();
     updateClock();
     setInterval(updateClock, 1000);
-    setInterval(() => { updateGreeting(); applyAutoTheme(); }, 60_000);
+    setInterval(updateGreeting, 60_000);
     buildHeatmap();
     bindPanel();
+    bindWorkspaceTabs();
     bindSearch();
-    bindEasterEggs();
     bindEditMode();
     bindIdleMode();
-    rotateQuote();
-    setInterval(rotateQuote, 30_000);
-    tickSync();
     setTimeout(animateCountUps, 350);
 
-    // Providers render honest unavailable states when an API is not configured.
-    loadMc();
-    loadSpotify();
-    loadGithub();
-    loadTwitch();
-    loadDiscord();
-    loadSteam();
-    loadWishlist();
-    loadNews();
-    loadDocker();
+    startProviders();
 
-    setInterval(loadMc,       30_000);
-    setInterval(loadSpotify,  30_000);
-    setInterval(loadTwitch,   90_000);
-    setInterval(loadDiscord,  60_000);
-    setInterval(loadSteam,    15 * 60_000);
-    setInterval(loadGithub,    5 * 60_000);
-    setInterval(loadWishlist, 30 * 60_000);
-    setInterval(loadNews,     15 * 60_000);
-    setInterval(loadDocker,   30_000);
   }
 
   if (document.readyState === 'loading') document.addEventListener('DOMContentLoaded', init);

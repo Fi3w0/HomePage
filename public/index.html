@@ -4,14 +4,8 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <title>home — fiw</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link
-    href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..900;1,9..144,300..900&family=Geist:wght@300..700&family=JetBrains+Mono:wght@300..700&display=swap"
-    rel="stylesheet"
-  />
-  <link rel="stylesheet" href="styles.css?v=22" />
-  <link rel="stylesheet" href="tweaks.css?v=15" />
+  <link rel="stylesheet" href="styles.css?v=23" />
+  <link rel="stylesheet" href="tweaks.css?v=20" />
 </head>
 <body>
   <!-- atmospheric layers -->
@@ -94,11 +88,27 @@
       </ul>
     </section>
 
-    <!-- ─────────── bento grid ─────────── -->
-    <section class="bento">
-
-      <!-- ─── spotify ─── -->
-      <article class="card card--spotify" data-card="spotify" style="--delay:0">
+    <!-- ─────────── home workspaces ─────────── -->
+    <section class="workspace-zone primary-zone" data-zone="primary" aria-label="Primary workspaces">
+<article data-layout-item="github" class="card card--github" data-card="github" style="--delay:2">
+        <header class="card__head">
+          <span class="card__eyebrow">developer</span>
+          <a class="card__source card__source--link" href="https://github.com" target="_blank" rel="noopener">github ↗</a>
+        </header>
+        <div class="gh">
+          <div class="gh__stats">
+            <div class="gh__stat"><span class="gh__num" data-countup="7">0</span><span class="gh__lbl">today</span></div>
+            <div class="gh__stat"><span class="gh__num" data-countup="41">0</span><span class="gh__lbl">7&nbsp;days</span></div>
+            <div class="gh__stat"><span class="gh__num" data-countup="23">0</span><span class="gh__lbl">streak ◷</span></div>
+          </div>
+          <div class="gh__heatwrap">
+            <div class="gh__heat-labels"><span>m</span><span></span><span>w</span><span></span><span>f</span><span></span><span>s</span></div>
+            <div class="gh__heat" aria-label="contribution graph"></div>
+          </div>
+          <ul class="gh__commits"></ul>
+        </div>
+      </article>
+<article data-layout-item="spotify" class="card card--spotify" data-card="spotify" style="--delay:0">
         <header class="card__head">
           <span class="card__eyebrow"><span class="live-dot live-dot--green"></span>now playing</span>
           <span class="card__source">spotify</span>
@@ -130,29 +140,7 @@
           <ul class="recent-tracks__list"></ul>
         </div>
       </article>
-
-      <!-- ─── github ─── -->
-      <article class="card card--github" data-card="github" style="--delay:2">
-        <header class="card__head">
-          <span class="card__eyebrow">developer</span>
-          <a class="card__source card__source--link" href="https://github.com" target="_blank" rel="noopener">github ↗</a>
-        </header>
-        <div class="gh">
-          <div class="gh__stats">
-            <div class="gh__stat"><span class="gh__num" data-countup="7">0</span><span class="gh__lbl">today</span></div>
-            <div class="gh__stat"><span class="gh__num" data-countup="41">0</span><span class="gh__lbl">7&nbsp;days</span></div>
-            <div class="gh__stat"><span class="gh__num" data-countup="23">0</span><span class="gh__lbl">streak ◷</span></div>
-          </div>
-          <div class="gh__heatwrap">
-            <div class="gh__heat-labels"><span>m</span><span></span><span>w</span><span></span><span>f</span><span></span><span>s</span></div>
-            <div class="gh__heat" aria-label="contribution graph"></div>
-          </div>
-          <ul class="gh__commits"></ul>
-        </div>
-      </article>
-
-      <!-- ─── discord ─── -->
-      <article class="card card--discord" data-card="discord" style="--delay:3">
+<article data-layout-item="discord" class="card card--discord" data-card="discord" style="--delay:3">
         <header class="card__head">
           <span class="card__eyebrow">presence</span>
           <span class="card__source">discord</span>
@@ -177,18 +165,30 @@
           <ul class="discord__timeline" id="discord-timeline"></ul>
         </div>
       </article>
+    </section>
 
-      <!-- ─── twitch ─── -->
-      <article class="card card--twitch" data-card="twitch" style="--delay:4">
+    <section class="workspace-zone secondary-zone" data-zone="secondary" aria-label="Secondary workspaces">
+      <section class="workspace workspace--home" data-layout-item="home" data-workspace="home">
+        <header class="workspace__head"><div><span class="workspace__index">01</span><h2>Home operations</h2></div><span class="workspace__meta">server + world</span></header>
+        <div class="workspace__split workspace__split--home">
+<article class="card card--docker" data-card="docker" style="--delay:8">
         <header class="card__head">
-          <span class="card__eyebrow">following · <span id="twitch-live-count">0</span> live</span>
-          <a class="card__source card__source--link" href="https://twitch.tv/directory/following">twitch ↗</a>
+          <span class="card__eyebrow">homelab</span>
+          <span class="card__source">docker</span>
         </header>
-        <ul class="streamers"><li class="widget-empty">Twitch data unavailable</li></ul>
+        <div class="docker">
+          <div class="docker__summary">
+            <div class="docker__sum-stat"><span class="docker__sum-num">0</span><span class="docker__sum-lbl">running</span></div>
+            <div class="docker__sum-stat"><span class="docker__sum-num docker__sum-num--off">0</span><span class="docker__sum-lbl">stopped</span></div>
+            <div class="docker__sum-stat"><span class="docker__sum-num">0<small>%</small></span><span class="docker__sum-lbl">cpu</span></div>
+            <div class="docker__sum-stat"><span class="docker__sum-num">0<small>g</small></span><span class="docker__sum-lbl">ram</span></div>
+          </div>
+          <ul class="docker__list" id="docker-list">
+            <!-- populated by app.js -->
+          </ul>
+        </div>
       </article>
-
-      <!-- ─── minecraft ─── -->
-      <article class="card card--mc" data-card="mc" style="--delay:5">
+<article class="card card--mc" data-card="mc" style="--delay:5">
         <header class="card__head">
           <span class="card__eyebrow">homeserver</span>
           <span class="card__source">minecraft</span>
@@ -221,9 +221,29 @@
           </div>
         </div>
       </article>
+        </div>
+      </section>
 
-      <!-- ─── steam recent ─── -->
-      <article class="card card--steam" data-card="steam" style="--delay:6">
+      <section class="workspace workspace--live" data-layout-item="live" data-workspace="live">
+        <header class="workspace__head"><div><span class="workspace__index">02</span><h2>Live now</h2></div><button class="workspace__disclosure" id="twitch-offline-toggle" type="button" aria-expanded="false">show offline</button></header>
+<article class="card card--twitch" data-card="twitch" style="--delay:4">
+        <header class="card__head">
+          <span class="card__eyebrow">following · <span id="twitch-live-count">0</span> live</span>
+          <a class="card__source card__source--link" href="https://twitch.tv/directory/following">twitch ↗</a>
+        </header>
+        <ul class="streamers"><li class="widget-empty">Twitch data unavailable</li></ul>
+      </article>
+      </section>
+
+      <section class="workspace workspace--games" data-layout-item="games" data-workspace="games">
+        <header class="workspace__head"><div><span class="workspace__index">03</span><h2>Game shelf</h2></div>
+          <div class="workspace-tabs" role="tablist" aria-label="Game shelf">
+            <button type="button" role="tab" aria-selected="true" data-tab="recent">recent</button>
+            <button type="button" role="tab" aria-selected="false" data-tab="wishlist">wishlist</button>
+          </div>
+        </header>
+        <div class="workspace__panels">
+<article data-pane="recent" class="card card--steam" data-card="steam" style="--delay:6">
         <header class="card__head">
           <span class="card__eyebrow">recently played</span>
           <a class="card__source card__source--link" href="https://steamcommunity.com" target="_blank" rel="noopener">steam ↗</a>
@@ -234,9 +254,7 @@
           <span class="steam-list__ach" id="steam-ach">—</span>
         </div>
       </article>
-
-      <!-- ─── wishlist ─── -->
-      <article class="card card--wishlist" data-card="wishlist" style="--delay:7">
+<article data-pane="wishlist" hidden class="card card--wishlist" data-card="wishlist" style="--delay:7">
         <header class="card__head">
           <span class="card__eyebrow">wishlist · price watch</span>
           <a class="card__source card__source--link" href="https://store.steampowered.com/wishlist" target="_blank" rel="noopener">steam ↗</a>
@@ -245,28 +263,18 @@
           <!-- populated by app.js -->
         </ul>
       </article>
-
-      <!-- ─── docker / homelab ─── -->
-      <article class="card card--docker" data-card="docker" style="--delay:8">
-        <header class="card__head">
-          <span class="card__eyebrow">homelab</span>
-          <span class="card__source">docker</span>
-        </header>
-        <div class="docker">
-          <div class="docker__summary">
-            <div class="docker__sum-stat"><span class="docker__sum-num">0</span><span class="docker__sum-lbl">running</span></div>
-            <div class="docker__sum-stat"><span class="docker__sum-num docker__sum-num--off">0</span><span class="docker__sum-lbl">stopped</span></div>
-            <div class="docker__sum-stat"><span class="docker__sum-num">0<small>%</small></span><span class="docker__sum-lbl">cpu</span></div>
-            <div class="docker__sum-stat"><span class="docker__sum-num">0<small>g</small></span><span class="docker__sum-lbl">ram</span></div>
-          </div>
-          <ul class="docker__list" id="docker-list">
-            <!-- populated by app.js -->
-          </ul>
         </div>
-      </article>
+      </section>
 
-      <!-- ─── tech news ─── -->
-      <article class="card card--news" data-card="news-tech" style="--delay:9">
+      <section class="workspace workspace--reading" data-layout-item="reading" data-workspace="reading">
+        <header class="workspace__head"><div><span class="workspace__index">04</span><h2>Reading desk</h2></div>
+          <div class="workspace-tabs" role="tablist" aria-label="Reading desk">
+            <button type="button" role="tab" aria-selected="true" data-tab="tech">tech</button>
+            <button type="button" role="tab" aria-selected="false" data-tab="games">games</button>
+          </div>
+        </header>
+        <div class="workspace__panels">
+<article data-pane="tech" class="card card--news" data-card="news-tech" style="--delay:9">
         <header class="card__head">
           <span class="card__eyebrow">column · tech</span>
           <span class="card__source" id="news-tech-time">refreshed 04:00</span>
@@ -275,9 +283,7 @@
           <!-- populated by app.js -->
         </ol>
       </article>
-
-      <!-- ─── games news ─── -->
-      <article class="card card--news" data-card="news-games" style="--delay:10">
+<article data-pane="games" hidden class="card card--news" data-card="news-games" style="--delay:10">
         <header class="card__head">
           <span class="card__eyebrow">column · games</span>
           <span class="card__source" id="news-games-time">refreshed 04:00</span>
@@ -286,24 +292,19 @@
           <!-- populated by app.js -->
         </ol>
       </article>
-
+        </div>
+      </section>
     </section>
 
     <!-- ─────────── colophon ─────────── -->
     <footer class="colophon">
       <span class="colophon__left">synced <span id="last-sync">just now</span> · all systems nominal</span>
-      <span class="colophon__center" id="colophon-quote">— if found, please return to firefox.</span>
-      <span class="colophon__right">home · v0.2</span>
+      <span class="colophon__center" id="colophon-quote">local data stays on this device.</span>
+      <span class="colophon__right">home · v1.0</span>
     </footer>
   </main>
 
 
-  <section class="idle-home" id="idle-home" aria-hidden="true">
-    <div class="idle-home__mark">FIW / HOME</div>
-    <time class="idle-home__time" id="idle-time">00:00</time>
-    <div class="idle-home__date" id="idle-date"></div>
-    <div class="idle-home__hint">press any key to return</div>
-  </section>
 
   <!-- ─────────── settings panel ─────────── -->
   <aside class="panel" id="panel" aria-hidden="true">
@@ -321,73 +322,24 @@
       <div class="panel__body">
 
         <section class="panel__section">
-          <h3 class="panel__section-title">theme</h3>
+          <h3 class="panel__section-title">design profile</h3>
+          <div class="profile-grid">
+            <button class="profile-card" data-profile-set="cockpit"><b>Cockpit</b><span>structured system view</span></button>
+            <button class="profile-card" data-profile-set="hearth"><b>Hearth</b><span>warm night desk</span></button>
+            <button class="profile-card" data-profile-set="vector"><b>Vector</b><span>sharp signal console</span></button>
+          </div>
+        </section>
+
+        <section class="panel__section">
+          <h3 class="panel__section-title">night palette</h3>
           <div class="theme-grid">
-            <button class="theme-card" data-theme-set="obsidian">
-              <span class="theme-card__swatch" style="--a:#0a0908;--b:#d97706;--c:#1c1917"></span>
-              <span class="theme-card__name">Obsidian</span>
-              <span class="theme-card__sub">copper on bitumen</span>
-            </button>
-            <button class="theme-card" data-theme-set="neon">
-              <span class="theme-card__swatch" style="--a:#07021a;--b:#ff2d95;--c:#00f0ff"></span>
-              <span class="theme-card__name">Neon Tokyo</span>
-              <span class="theme-card__sub">midnight scanlines</span>
-            </button>
-            <button class="theme-card" data-theme-set="catppuccin">
-              <span class="theme-card__swatch" style="--a:#1e1e2e;--b:#cba6f7;--c:#89b4fa"></span>
-              <span class="theme-card__name">Catppuccin</span>
-              <span class="theme-card__sub">mocha · soothing pastels</span>
-            </button>
-            <button class="theme-card" data-theme-set="forest">
-              <span class="theme-card__swatch" style="--a:#0c1410;--b:#86efac;--c:#1f2d24"></span>
-              <span class="theme-card__name">Forest</span>
-              <span class="theme-card__sub">moss &amp; petrichor</span>
-            </button>
-            <button class="theme-card" data-theme-set="rose">
-              <span class="theme-card__swatch" style="--a:#1a0f14;--b:#fb7185;--c:#3a1a26"></span>
-              <span class="theme-card__name">Rosewater</span>
-              <span class="theme-card__sub">dusk &amp; rose</span>
-            </button>
-            <button class="theme-card" data-theme-set="macchiato">
-              <span class="theme-card__swatch" style="--a:#181926;--b:#f5a97f;--c:#363a4f"></span>
-              <span class="theme-card__name">Macchiato</span>
-              <span class="theme-card__sub">catppuccin · warm dusk</span>
-            </button>
-            <button class="theme-card" data-theme-set="frappe">
-              <span class="theme-card__swatch" style="--a:#232634;--b:#ef9f76;--c:#414559"></span>
-              <span class="theme-card__name">Frappé</span>
-              <span class="theme-card__sub">catppuccin · muted latte</span>
-            </button>
-            <button class="theme-card" data-theme-set="nord">
-              <span class="theme-card__swatch" style="--a:#0f1420;--b:#88c0d0;--c:#263349"></span>
-              <span class="theme-card__name">Nord</span>
-              <span class="theme-card__sub">arctic, north bluish</span>
-            </button>
-            <button class="theme-card" data-theme-set="tokyo-night">
-              <span class="theme-card__swatch" style="--a:#0d0e1a;--b:#7aa2f7;--c:#bb9af7"></span>
-              <span class="theme-card__name">Tokyo Night</span>
-              <span class="theme-card__sub">neon city, late shift</span>
-            </button>
-            <button class="theme-card" data-theme-set="dracula">
-              <span class="theme-card__swatch" style="--a:#191a21;--b:#ff79c6;--c:#bd93f9"></span>
-              <span class="theme-card__name">Dracula</span>
-              <span class="theme-card__sub">after-midnight purple</span>
-            </button>
-            <button class="theme-card" data-theme-set="gruvbox">
-              <span class="theme-card__swatch" style="--a:#1d2021;--b:#fabd2f;--c:#3c3836"></span>
-              <span class="theme-card__name">Gruvbox</span>
-              <span class="theme-card__sub">retro amber terminal</span>
-            </button>
-            <button class="theme-card" data-theme-set="rose-pine">
-              <span class="theme-card__swatch" style="--a:#191724;--b:#ebbcba;--c:#c4a7e7"></span>
-              <span class="theme-card__name">Rosé Pine</span>
-              <span class="theme-card__sub">soft candlelit dusk</span>
-            </button>
-            <button class="theme-card" data-theme-set="everforest">
-              <span class="theme-card__swatch" style="--a:#1e2326;--b:#a7c080;--c:#2e383c"></span>
-              <span class="theme-card__name">Everforest</span>
-              <span class="theme-card__sub">low-contrast woodland</span>
-            </button>
+            <button class="theme-card" data-theme-set="obsidian"><span class="theme-card__swatch" style="--a:#0a0908;--b:#d97706;--c:#1c1917"></span><span class="theme-card__name">Obsidian</span><span class="theme-card__sub">copper night</span></button>
+            <button class="theme-card" data-theme-set="nord"><span class="theme-card__swatch" style="--a:#0f1420;--b:#88c0d0;--c:#263349"></span><span class="theme-card__name">Nord Night</span><span class="theme-card__sub">arctic blue</span></button>
+            <button class="theme-card" data-theme-set="tokyo-night"><span class="theme-card__swatch" style="--a:#0d0e1a;--b:#7aa2f7;--c:#bb9af7"></span><span class="theme-card__name">Tokyo Night</span><span class="theme-card__sub">late shift</span></button>
+            <button class="theme-card" data-theme-set="gruvbox"><span class="theme-card__swatch" style="--a:#1d2021;--b:#fabd2f;--c:#3c3836"></span><span class="theme-card__name">Gruvbox</span><span class="theme-card__sub">amber terminal</span></button>
+            <button class="theme-card" data-theme-set="everforest"><span class="theme-card__swatch" style="--a:#1e2326;--b:#a7c080;--c:#2e383c"></span><span class="theme-card__name">Everforest</span><span class="theme-card__sub">woodland night</span></button>
+            <button class="theme-card" data-theme-set="rose-pine"><span class="theme-card__swatch" style="--a:#191724;--b:#ebbcba;--c:#c4a7e7"></span><span class="theme-card__name">Rosé Pine</span><span class="theme-card__sub">candle dusk</span></button>
+            <button class="theme-card" data-theme-set="catppuccin"><span class="theme-card__swatch" style="--a:#11111b;--b:#cba6f7;--c:#313244"></span><span class="theme-card__name">Mocha</span><span class="theme-card__sub">soft pastel night</span></button>
           </div>
         </section>
 
@@ -395,9 +347,7 @@
           <h3 class="panel__section-title">appearance</h3>
           <label class="row"><span>show seconds</span><input type="checkbox" data-setting="seconds" class="toggle"></label>
           <label class="row"><span>12-hour clock</span><input type="checkbox" data-setting="hour12" class="toggle"></label>
-          <label class="row"><span>grain texture</span><input type="checkbox" data-setting="grain" class="toggle" checked></label>
           <label class="row"><span>compact density</span><input type="checkbox" data-setting="compact" class="toggle"></label>
-          <label class="row"><span>night owl <em>(auto dark theme after 10pm)</em></span><input type="checkbox" data-setting="autoNight" class="toggle"></label>
         </section>
 
         <section class="panel__section">
@@ -416,72 +366,9 @@
         </section>
 
         <section class="panel__section">
-          <h3 class="panel__section-title">personalization</h3>
-          <label class="row row--input">
-            <span>your name</span>
-            <input type="text" data-setting="name" class="input" placeholder="fiw" maxlength="14">
-          </label>
-          <label class="row row--input">
-            <span>custom dek <em>(under greeting)</em></span>
-            <input type="text" data-setting="dek" class="input" placeholder="three things on the list today…" maxlength="120">
-          </label>
-          <label class="row row--select">
-            <span>greeting style</span>
-            <select data-setting="greetingStyle" class="select">
-              <option value="formal">formal</option>
-              <option value="casual">casual</option>
-              <option value="pirate">arrr, pirate</option>
-              <option value="haiku">haiku</option>
-              <option value="l33t">l33t sp34k</option>
-              <option value="shakespeare">shakespeare</option>
-              <option value="corporate">corporate</option>
-              <option value="uwu">uwu</option>
-              <option value="medieval">medieval</option>
-            </select>
-          </label>
-          <label class="row row--select">
-            <span>accent color</span>
-            <select data-setting="accent" class="select">
-              <option value="">theme default</option>
-              <option value="#d97706">copper</option>
-              <option value="#ef4444">tomato</option>
-              <option value="#a78bfa">lilac</option>
-              <option value="#34d399">mint</option>
-              <option value="#22d3ee">cyan</option>
-              <option value="#fb7185">rose</option>
-              <option value="#fbbf24">amber</option>
-              <option value="#84cc16">lime</option>
-              <option value="#f472b6">flamingo</option>
-            </select>
-          </label>
-          <label class="row row--select">
-            <span>display font</span>
-            <select data-setting="font" class="select">
-              <option value="default">Fraunces (default)</option>
-              <option value="geist">Geist Sans</option>
-              <option value="mono">JetBrains Mono</option>
-              <option value="serif">Georgia serif</option>
-              <option value="cursive">handwritten</option>
-            </select>
-          </label>
-          <label class="row row--select">
-            <span>corner radius</span>
-            <select data-setting="radius" class="select">
-              <option value="sharp">sharp</option>
-              <option value="default">default</option>
-              <option value="soft">soft</option>
-              <option value="pill">pillowy</option>
-            </select>
-          </label>
-          <label class="row row--select">
-            <span>page width</span>
-            <select data-setting="pageWidth" class="select">
-              <option value="narrow">narrow</option>
-              <option value="default">default</option>
-              <option value="wide">wide</option>
-              <option value="full">full</option>
-            </select>
-          </label>
+          <h3 class="panel__section-title">identity</h3>
+          <label class="row row--input"><span>your name</span><input type="text" data-setting="name" class="input" placeholder="fiw" maxlength="14"></label>
+          <label class="row row--input"><span>home note</span><input type="text" data-setting="dek" class="input" placeholder="what matters tonight?" maxlength="120"></label>
         </section>
 
         <section class="panel__section">
@@ -510,7 +397,7 @@
         </section>
 
         <footer class="panel__foot">
-          home · v0.2 · made for fiw
+          home · v1.0 · private by default
         </footer>
       </div>
     </div>
@@ -519,6 +406,6 @@
   <!-- confetti container -->
   <div class="confetti" id="confetti" aria-hidden="true"></div>
 
-  <script src="app.v2.js?v=12"></script>
+  <script src="app.v2.js?v=20"></script>
 </body>
 </html>

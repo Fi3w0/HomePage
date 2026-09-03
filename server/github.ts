@@ -6,7 +6,7 @@ export interface GithubActivity {
   week: number;
   streak: number;
   heatmap: number[]; // 98 values (14 weeks × 7 days), level 0-4
-  commits: Array<{ sha: string; message: string; repo: string; url: string }>;
+  commits: Array<{ sha: string; message: string; repo: string; url: string; branch?: string; authored_at?: string }>;
   user: string;
 }
 
@@ -113,17 +113,19 @@ export async function getGithubActivity(): Promise<GithubActivity | null> {
         const commitsRes = await rest(`/repos/${repoName}/commits?sha=${ref}&per_page=3&author=${GH_USER}`);
         if (Array.isArray(commitsRes)) {
           for (const c of commitsRes) {
-            if (commits.length >= 5) break;
+            if (commits.length >= 8) break;
             commits.push({
               sha: (c.sha ?? "").slice(0, 7),
               message: (c.commit?.message ?? "").split("\n")[0].slice(0, 72),
               repo: repoName.split("/")[1] ?? repoName,
               url: c.html_url ?? `https://github.com/${repoName}/commit/${c.sha}`,
+              branch: ref,
+              authored_at: c.commit?.author?.date ?? c.commit?.committer?.date,
             });
           }
         }
       } catch { /* skip repos that fail */ }
-      if (commits.length >= 5) break;
+      if (commits.length >= 8) break;
     }
 
     return { today: todayCount, week: weekCount, streak, heatmap, commits, user: GH_USER };

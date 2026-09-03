@@ -17,6 +17,7 @@ export interface RecentTrack {
   album: string;
   album_art_url: string;
   played_at: string;
+  url?: string;
 }
 
 export interface SpotifyData {
@@ -115,6 +116,7 @@ export async function getSpotifyData(): Promise<SpotifyData | null> {
           ?? t.image?.find((i: any) => i.size === "extralarge")?.["#text"]
         ),
         played_at: t.date?.uts ? new Date(Number(t.date.uts) * 1000).toISOString() : "",
+        url: t.url || undefined,
       }));
 
     if (now) now = await fillMissingArt(now);
