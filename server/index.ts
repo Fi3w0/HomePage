@@ -11,7 +11,7 @@ import { getDockerData, type DockerData } from "./docker";
 
 const PORT = Number(process.env.PORT ?? 3000);
 const PUBLIC_DIR = new URL("../public/", import.meta.url).pathname;
-const MC_HOST = process.env.MC_HOST ?? "minecraft-main";
+const MC_HOST = process.env.MC_HOST ?? "FiwLand";
 const MC_PORT = Number(process.env.MC_PORT ?? 25565);
 const DOCKER_SOCKET = process.env.DOCKER_SOCKET ?? "/var/run/docker.sock";
 
@@ -74,7 +74,7 @@ const apiRoutes: Record<string, () => Response | Promise<Response>> = {
       const containers = await (await fetch("http://localhost/containers/json?all=true", {
         unix: DOCKER_SOCKET, headers: { Host: "localhost" },
       })).json() as any[];
-      const mcContainer = (containers as any[]).find((c: any) => (c.Names?.[0] ?? "").includes("minecraft"));
+      const mcContainer = (containers as any[]).find((c: any) => (c.Names?.[0] ?? "") === `/${MC_HOST}`);
       if (mcContainer && mcContainer.State === "running") {
         const stats = await (await fetch(`http://localhost/containers/${mcContainer.Id}/stats?stream=false`, {
           unix: DOCKER_SOCKET, headers: { Host: "localhost" },

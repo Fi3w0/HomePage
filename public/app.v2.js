@@ -11,10 +11,11 @@
   const KEY = 'home-page.settings.v3';
   const defaults = {
     theme: 'obsidian', name: 'fiw', dek: '',
-    seconds: false, grain: true, bgAnim: false, compact: false,
+    seconds: false, hour12: false, grain: true, bgAnim: false, compact: false, autoNight: false,
     confetti: false, cursor: false, tilt: false,
     comicSans: false, rainbow: false, upsideDown: false, wiggle: false,
     tiny: false, chonky: false, crt: false, typewriter: false,
+    snow: false, party: false,
     rock: false, rockName: 'steve',
     accent: '', font: 'default', radius: 'default', pageWidth: 'default',
     greetingStyle: 'formal',
@@ -58,9 +59,13 @@
     html.setAttribute('data-chonky',     state.chonky    ? 'on' : 'off');
     html.setAttribute('data-crt',        state.crt       ? 'on' : 'off');
     html.setAttribute('data-typewriter', state.typewriter? 'on' : 'off');
+    html.setAttribute('data-snow',       state.snow      ? 'on' : 'off');
+    html.setAttribute('data-party',      state.party     ? 'on' : 'off');
     html.setAttribute('data-font',       state.font      || 'default');
     html.setAttribute('data-radius',     state.radius    || 'default');
     html.setAttribute('data-page-width', state.pageWidth || 'default');
+
+    applyAutoTheme();
 
     if (state.accent) html.style.setProperty('--accent-override', state.accent);
     else html.style.removeProperty('--accent-override');
@@ -82,6 +87,14 @@
     updateGreeting();
   }
 
+  // ─────────── night owl auto-theme ───────────
+  function applyAutoTheme() {
+    if (!state.autoNight) return;
+    const h = new Date().getHours();
+    const isNight = h >= 22 || h < 6;
+    if (isNight) document.documentElement.setAttribute('data-theme', 'tokyo-night');
+  }
+
   // ─────────── clock ───────────
   const MONTHS = ['jan','feb','mar','apr','may','jun','jul','aug','sep','oct','nov','dec'];
   const DAYS   = ['sunday','monday','tuesday','wednesday','thursday','friday','saturday'];
@@ -96,10 +109,18 @@
 
   function updateClock() {
     const d  = new Date();
-    const hh = String(d.getHours()).padStart(2,'0');
+    let h24 = d.getHours();
+    let hh, suffix = '';
+    if (state.hour12) {
+      suffix = h24 >= 12 ? ' pm' : ' am';
+      const h12 = h24 % 12 || 12;
+      hh = String(h12).padStart(2,'0');
+    } else {
+      hh = String(h24).padStart(2,'0');
+    }
     const mm = String(d.getMinutes()).padStart(2,'0');
     const ss = String(d.getSeconds()).padStart(2,'0');
-    const ct = $('#clock-time');    if (ct) ct.firstChild.nodeValue = `${hh}:${mm}`;
+    const ct = $('#clock-time');    if (ct) ct.firstChild.nodeValue = `${hh}:${mm}${suffix}`;
     const cs = $('#clock-sec');     if (cs) cs.textContent = ss;
     const cd = $('#clock-date');    if (cd) cd.textContent = `${DAYS[d.getDay()]} · ${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}`;
     const kd = $('#kicker-date');   if (kd) kd.textContent = `${MONTHS[d.getMonth()]} ${String(d.getDate()).padStart(2,'0')} ${d.getFullYear()}`;
@@ -867,7 +888,12 @@
     if (d.now && d.now.is_playing) {
       if (eyebrow) eyebrow.innerHTML = '<span class="live-dot live-dot--green"></span>now playing';
       if (link) link.href = `https://www.last.fm/user/${d.user ?? 'Fi3w0'}`;
-      if (art) art.style.background = `url(${d.now.album_art_url || ''}) center/cover`;
+      if (art) {
+        art.classList.toggle('no-art', !d.now.album_art_url);
+        art.style.background = d.now.album_art_url
+          ? `url(${d.now.album_art_url}) center/cover`
+          : '';
+      }
       if (title) title.textContent = d.now.song;
       if (artist) artist.textContent = d.now.artist;
       if (album) album.textContent = d.now.album;
@@ -890,15 +916,27 @@
       if (dur) dur.textContent = '0:00';
     }
 
+    const coverPalette = [
+      ['#7c3aed','#ec4899'],['#0e7490','#22d3ee'],['#1e40af','#60a5fa'],
+      ['#92400e','#fbbf24'],['#065f46','#6ee7b7'],['#7c2d12','#f97316'],
+      ['#4c1d95','#a78bfa'],['#134e4a','#34d399'],
+    ];
     if (recentList && d.recent?.length) {
       recentList.replaceChildren();
-      d.recent.forEach(t => {
+      d.recent.forEach((t, i) => {
         const li = document.createElement('li');
         const a = document.createElement('a');
         a.href = '#';
         const cover = document.createElement('span');
         cover.className = 'recent-tracks__cover';
-        cover.style.background = `url(${t.album_art_url}) center/cover`;
+        cover.classList.toggle('no-art', !t.album_art_url);
+        if (t.album_art_url) {
+          cover.style.background = `url(${t.album_art_url}) center/cover`;
+        } else {
+          const [c1, c2] = coverPalette[i % coverPalette.length];
+          cover.style.setProperty('--c1', c1);
+          cover.style.setProperty('--c2', c2);
+        }
         const name = document.createElement('span');
         name.className = 'recent-tracks__name';
         name.textContent = t.song;
@@ -1130,7 +1168,7 @@
     apply();
     updateClock();
     setInterval(updateClock, 1000);
-    setInterval(updateGreeting, 60_000);
+    setInterval(() => { updateGreeting(); applyAutoTheme(); }, 60_000);
     buildHeatmap();
     bindPanel();
     bindSearch();

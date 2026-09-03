@@ -20,6 +20,7 @@
   <div class="bg-grain" aria-hidden="true"></div>
   <div class="bg-scanlines" aria-hidden="true"></div>
   <div class="bg-vignette" aria-hidden="true"></div>
+  <div class="bg-snow" aria-hidden="true"></div>
 
   <main class="page">
 
@@ -433,15 +434,57 @@
               <span class="theme-card__name">Rosewater</span>
               <span class="theme-card__sub">dusk &amp; rose</span>
             </button>
+            <button class="theme-card" data-theme-set="macchiato">
+              <span class="theme-card__swatch" style="--a:#181926;--b:#f5a97f;--c:#363a4f"></span>
+              <span class="theme-card__name">Macchiato</span>
+              <span class="theme-card__sub">catppuccin · warm dusk</span>
+            </button>
+            <button class="theme-card" data-theme-set="frappe">
+              <span class="theme-card__swatch" style="--a:#232634;--b:#ef9f76;--c:#414559"></span>
+              <span class="theme-card__name">Frappé</span>
+              <span class="theme-card__sub">catppuccin · muted latte</span>
+            </button>
+            <button class="theme-card" data-theme-set="nord">
+              <span class="theme-card__swatch" style="--a:#0f1420;--b:#88c0d0;--c:#263349"></span>
+              <span class="theme-card__name">Nord</span>
+              <span class="theme-card__sub">arctic, north bluish</span>
+            </button>
+            <button class="theme-card" data-theme-set="tokyo-night">
+              <span class="theme-card__swatch" style="--a:#0d0e1a;--b:#7aa2f7;--c:#bb9af7"></span>
+              <span class="theme-card__name">Tokyo Night</span>
+              <span class="theme-card__sub">neon city, late shift</span>
+            </button>
+            <button class="theme-card" data-theme-set="dracula">
+              <span class="theme-card__swatch" style="--a:#191a21;--b:#ff79c6;--c:#bd93f9"></span>
+              <span class="theme-card__name">Dracula</span>
+              <span class="theme-card__sub">after-midnight purple</span>
+            </button>
+            <button class="theme-card" data-theme-set="gruvbox">
+              <span class="theme-card__swatch" style="--a:#1d2021;--b:#fabd2f;--c:#3c3836"></span>
+              <span class="theme-card__name">Gruvbox</span>
+              <span class="theme-card__sub">retro amber terminal</span>
+            </button>
+            <button class="theme-card" data-theme-set="rose-pine">
+              <span class="theme-card__swatch" style="--a:#191724;--b:#ebbcba;--c:#c4a7e7"></span>
+              <span class="theme-card__name">Rosé Pine</span>
+              <span class="theme-card__sub">soft candlelit dusk</span>
+            </button>
+            <button class="theme-card" data-theme-set="everforest">
+              <span class="theme-card__swatch" style="--a:#1e2326;--b:#a7c080;--c:#2e383c"></span>
+              <span class="theme-card__name">Everforest</span>
+              <span class="theme-card__sub">low-contrast woodland</span>
+            </button>
           </div>
         </section>
 
         <section class="panel__section">
           <h3 class="panel__section-title">appearance</h3>
           <label class="row"><span>show seconds</span><input type="checkbox" data-setting="seconds" class="toggle"></label>
+          <label class="row"><span>12-hour clock</span><input type="checkbox" data-setting="hour12" class="toggle"></label>
           <label class="row"><span>grain texture</span><input type="checkbox" data-setting="grain" class="toggle" checked></label>
           <label class="row"><span>animated background <em>(uses GPU)</em></span><input type="checkbox" data-setting="bgAnim" class="toggle"></label>
           <label class="row"><span>compact density</span><input type="checkbox" data-setting="compact" class="toggle"></label>
+          <label class="row"><span>night owl <em>(auto dark theme after 10pm)</em></span><input type="checkbox" data-setting="autoNight" class="toggle"></label>
         </section>
 
         <section class="panel__section">
@@ -533,6 +576,8 @@
           <label class="row"><span>crt scanlines 📺</span><input type="checkbox" data-setting="crt" class="toggle"></label>
           <label class="row"><span>print this on a typewriter feel</span><input type="checkbox" data-setting="typewriter" class="toggle"></label>
           <label class="row"><span>pet rock 🪨</span><input type="checkbox" data-setting="rock" class="toggle"></label>
+          <label class="row"><span>snow ❄️</span><input type="checkbox" data-setting="snow" class="toggle"></label>
+          <label class="row"><span>party mode 🎉 <em>(hue-cycling page)</em></span><input type="checkbox" data-setting="party" class="toggle"></label>
           <label class="row row--input">
             <span>name your rock</span>
             <input type="text" data-setting="rockName" class="input" placeholder="steve" maxlength="14">
