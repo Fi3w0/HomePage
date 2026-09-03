@@ -105,7 +105,7 @@ export async function getSpotifyData(): Promise<SpotifyData | null> {
 
     const recent: RecentTrack[] = tracks
       .filter((t: any) => t["@attr"]?.nowplaying !== "true")
-      .slice(0, 3)
+      .slice(0, 8)
       .map((t: any) => ({
         song: t.name ?? "",
         artist: t.artist?.["#text"] ?? "",

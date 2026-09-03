@@ -11,7 +11,8 @@
   const KEY = 'home-page.settings.v3';
   const defaults = {
     theme: 'obsidian', name: 'fiw', dek: '',
-    seconds: false, hour12: false, grain: true, bgAnim: false, compact: false, autoNight: false,
+    seconds: false, hour12: false, grain: false, bgAnim: false, compact: false, autoNight: false,
+    searchProvider: 'google', searchHistory: true, searchDefaultsVersion: 1,
     confetti: false, cursor: false, tilt: false,
     comicSans: false, rainbow: false, upsideDown: false, wiggle: false,
     tiny: false, chonky: false, crt: false, typewriter: false,
@@ -36,7 +37,9 @@
   const load = () => {
     try {
       const raw = JSON.parse(localStorage.getItem(KEY) || '{}');
-      return { ...defaults, ...raw, widgets: { ...defaults.widgets, ...(raw.widgets || {}) } };
+      const loaded = { ...defaults, ...raw, widgets: { ...defaults.widgets, ...(raw.widgets || {}) } };
+      if (!raw.searchDefaultsVersion) { loaded.searchProvider = 'google'; loaded.searchDefaultsVersion = 1; }
+      return loaded;
     } catch { return { ...defaults }; }
   };
   const save = () => localStorage.setItem(KEY, JSON.stringify(state));
@@ -123,7 +126,6 @@
     const ct = $('#clock-time');    if (ct) ct.firstChild.nodeValue = `${hh}:${mm}${suffix}`;
     const cs = $('#clock-sec');     if (cs) cs.textContent = ss;
     const cd = $('#clock-date');    if (cd) cd.textContent = `${DAYS[d.getDay()]} · ${d.getDate()} ${MONTHS[d.getMonth()]} ${d.getFullYear()}`;
-    const kd = $('#kicker-date');   if (kd) kd.textContent = `${MONTHS[d.getMonth()]} ${String(d.getDate()).padStart(2,'0')} ${d.getFullYear()}`;
     const tz = $('#clock-tz');      if (tz) { try { tz.textContent = Intl.DateTimeFormat().resolvedOptions().timeZone.split('/').pop().toLowerCase().replace('_',' '); } catch { tz.textContent = 'utc'; } }
     const wk = $('#clock-week');    if (wk) wk.textContent = String(isoWeek(d)).padStart(2,'0');
   }
@@ -165,7 +167,7 @@
     heat.replaceChildren();
     const weeks = 14;
     const rng = (i) => { const v = Math.sin(i * 12.9898) * 43758.5453; return v - Math.floor(v); };
-    // Use real data only if it has actual contributions; otherwise use synthetic
+    // Render contribution levels only when the API returned real activity
     const hasRealData = levels && levels.some(v => v > 0);
     for (let w = 0; w < weeks; w++) {
       for (let day = 0; day < 7; day++) {
@@ -174,13 +176,11 @@
         if (hasRealData) {
           lvl = levels[i] ?? 0;
         } else {
-          const v = rng(i + 1);
-          lvl = v > 0.85 ? 4 : v > 0.65 ? 3 : v > 0.45 ? 2 : v > 0.25 ? 1 : 0;
-          if (i === weeks * 7 - 1) lvl = 4;
+          lvl = 0;
         }
         const s = document.createElement('span');
         if (lvl) s.classList.add('l' + lvl);
-        s.title = hasRealData ? `${levels[i] ?? 0} contributions` : `${lvl} commits`;
+        s.title = hasRealData ? `${levels[i] ?? 0} contributions` : 'No contribution data';
         heat.appendChild(s);
       }
     }
@@ -192,11 +192,11 @@
   // row 3: steam(4)   + wishlist(4)+ docker(4)  = 12
   // row 4: news-tech(6) + news-games(6)         = 12
   const TILE_PREFS = {
-    spotify:      { cols: 5, rows: 2, order:  1 },
-    discord:      { cols: 4, rows: 2, order:  2 },
-    github:       { cols: 3, rows: 2, order:  3 },
-    twitch:       { cols: 5, rows: 2, order:  5 },
-    mc:           { cols: 3, rows: 2, order:  6 },
+    spotify:      { cols: 7, rows: 2, order:  1 },
+    github:       { cols: 5, rows: 2, order:  2 },
+    discord:      { cols: 6, rows: 2, order:  3 },
+    twitch:       { cols: 6, rows: 2, order:  4 },
+    mc:           { cols: 4, rows: 2, order:  6 },
     steam:        { cols: 4, rows: 2, order:  7 },
     wishlist:     { cols: 4, rows: 2, order:  8 },
     docker:       { cols: 4, rows: 2, order:  9 },
@@ -263,7 +263,7 @@
   });
 
   // ─────────── layout persistence ───────────
-  const LAYOUT_KEY = 'home-page.layout.v1';
+  const LAYOUT_KEY = 'home-page.layout.v2';
 
   function saveLayout() {
     const order = Object.entries(TILE_PREFS)
@@ -520,36 +520,105 @@
   async function loadDocker() { renderDocker(await apiGet('/api/docker/list', { timeout: 8000 })); }
 
   // ─────────── weather ───────────
-  // ─────────── search / bangs ───────────
+  // ─────────── search / private local launcher ───────────
   const BANGS = {
-    g:   q => `https://www.google.com/search?q=${encodeURIComponent(q)}`,
-    yt:  q => `https://www.youtube.com/results?search_query=${encodeURIComponent(q)}`,
-    w:   q => `https://en.wikipedia.org/w/index.php?search=${encodeURIComponent(q)}`,
-    gh:  q => `https://github.com/search?q=${encodeURIComponent(q)}`,
-    r:   q => `https://www.reddit.com/search/?q=${encodeURIComponent(q)}`,
-    map: q => `https://www.google.com/maps/search/${encodeURIComponent(q)}`,
-    npm: q => `https://www.npmjs.com/search?q=${encodeURIComponent(q)}`,
-    so:  q => `https://stackoverflow.com/search?q=${encodeURIComponent(q)}`,
-    mdn: q => `https://developer.mozilla.org/en-US/search?q=${encodeURIComponent(q)}`,
+    g: q => 'https://www.google.com/search?q=' + encodeURIComponent(q),
+    yt: q => 'https://www.youtube.com/results?search_query=' + encodeURIComponent(q),
+    w: q => 'https://en.wikipedia.org/w/index.php?search=' + encodeURIComponent(q),
+    gh: q => 'https://github.com/search?q=' + encodeURIComponent(q),
+    r: q => 'https://www.reddit.com/search/?q=' + encodeURIComponent(q),
+    map: q => 'https://www.google.com/maps/search/' + encodeURIComponent(q),
+    npm: q => 'https://www.npmjs.com/search?q=' + encodeURIComponent(q),
+    so: q => 'https://stackoverflow.com/search?q=' + encodeURIComponent(q),
+    mdn: q => 'https://developer.mozilla.org/en-US/search?q=' + encodeURIComponent(q),
   };
+  const SEARCH_PROVIDERS = {
+    duckduckgo: { label: 'DuckDuckGo', url: q => 'https://duckduckgo.com/?q=' + encodeURIComponent(q) },
+    brave: { label: 'Brave Search', url: q => 'https://search.brave.com/search?q=' + encodeURIComponent(q) },
+    startpage: { label: 'Startpage', url: q => 'https://www.startpage.com/sp/search?query=' + encodeURIComponent(q) },
+    google: { label: 'Google', url: q => 'https://www.google.com/search?q=' + encodeURIComponent(q) },
+  };
+  const SEARCH_HISTORY_KEY = 'home-page.search-history.v1';
+
+  function looksLikeAddress(value) {
+    return /^(https?:\/\/|about:|file:|localhost(?::\d+)?(?:\/|$)|(?:[a-z0-9-]+\.)+[a-z]{2,}(?::\d+)?(?:\/|$))/i.test(value) && !/\s/.test(value);
+  }
+
+  function destinationFor(value) {
+    const bang = value.match(/^!?(g|yt|w|gh|r|map|npm|so|mdn)\s+(.+)$/i);
+    if (bang) return { url: BANGS[bang[1].toLowerCase()](bang[2]), kind: bang[1].toLowerCase() };
+    if (looksLikeAddress(value)) {
+      const hasScheme = /^[a-z][a-z0-9+.-]*:/i.test(value);
+      return { url: hasScheme ? value : 'https://' + value, kind: 'address' };
+    }
+    const provider = SEARCH_PROVIDERS[state.searchProvider] || SEARCH_PROVIDERS.duckduckgo;
+    return { url: provider.url(value), kind: provider.label };
+  }
+
+  function readSearchHistory() {
+    if (!state.searchHistory) return [];
+    try { return JSON.parse(localStorage.getItem(SEARCH_HISTORY_KEY) || '[]').slice(0, 6); }
+    catch { return []; }
+  }
+
+  function rememberSearch(value) {
+    if (!state.searchHistory) return;
+    const items = readSearchHistory().filter(item => item.value !== value);
+    items.unshift({ value, at: Date.now() });
+    localStorage.setItem(SEARCH_HISTORY_KEY, JSON.stringify(items.slice(0, 6)));
+  }
 
   function bindSearch() {
     const input = $('#search-input');
-    const form  = $('#search-form');
-    document.addEventListener('keydown', e => {
-      if (e.target === input) return;
-      if (e.key === '/' || (e.key === 'k' && (e.metaKey || e.ctrlKey))) { e.preventDefault(); input.focus(); }
+    const form = $('#search-form');
+    const menu = $('#search-menu');
+    const list = $('#search-menu-list');
+    const providerLabel = $('#search-provider');
+    let activeIndex = -1;
+    const updateProvider = () => {
+      const provider = SEARCH_PROVIDERS[state.searchProvider] || SEARCH_PROVIDERS.duckduckgo;
+      providerLabel.textContent = looksLikeAddress(input.value.trim()) ? 'open address' : provider.label;
+    };
+    const renderMenu = () => {
+      const query = input.value.trim().toLowerCase();
+      const items = readSearchHistory().filter(item => !query || item.value.toLowerCase().includes(query));
+      list.replaceChildren(); activeIndex = -1;
+      items.forEach(item => {
+        const li = document.createElement('li');
+        const button = document.createElement('button');
+        button.type = 'button'; button.className = 'search-menu__item';
+        button.append(document.createTextNode(item.value));
+        const meta = document.createElement('span');
+        meta.textContent = destinationFor(item.value).kind;
+        button.appendChild(meta);
+        button.addEventListener('mousedown', event => { event.preventDefault(); input.value = item.value; form.requestSubmit(); });
+        li.appendChild(button); list.appendChild(li);
+      });
+      menu.hidden = items.length === 0 || document.activeElement !== input;
+    };
+    document.addEventListener('keydown', event => {
+      if (event.target === input) return;
+      if (event.key === '/' || (event.key === 'k' && (event.metaKey || event.ctrlKey))) { event.preventDefault(); input.focus(); }
     });
-    form.addEventListener('submit', e => {
-      const v = input.value.trim();
-      if (!v) { e.preventDefault(); return; }
-      const m = v.match(/^([a-z]+)\s+(.+)$/i);
-      if (m && BANGS[m[1].toLowerCase()]) {
-        e.preventDefault();
-        window.location.href = BANGS[m[1].toLowerCase()](m[2]);
-        input.value = '';
-      }
+    input.addEventListener('focus', renderMenu);
+    input.addEventListener('blur', () => { menu.hidden = true; });
+    input.addEventListener('input', () => { updateProvider(); renderMenu(); });
+    input.addEventListener('keydown', event => {
+      const items = $$('.search-menu__item', list);
+      if (!items.length || !['ArrowDown', 'ArrowUp'].includes(event.key)) return;
+      event.preventDefault();
+      activeIndex = event.key === 'ArrowDown' ? (activeIndex + 1) % items.length : (activeIndex - 1 + items.length) % items.length;
+      items.forEach((item, index) => item.setAttribute('aria-selected', index === activeIndex ? 'true' : 'false'));
+      input.value = items[activeIndex].firstChild.textContent; updateProvider();
     });
+    form.addEventListener('submit', event => {
+      event.preventDefault();
+      const value = input.value.trim();
+      if (!value) return;
+      rememberSearch(value);
+      window.location.assign(destinationFor(value).url);
+    });
+    updateProvider();
   }
 
   // ─────────── settings panel ───────────
@@ -887,7 +956,6 @@
 
     if (d.now && d.now.is_playing) {
       if (eyebrow) eyebrow.innerHTML = '<span class="live-dot live-dot--green"></span>now playing';
-      if (link) link.href = `https://www.last.fm/user/${d.user ?? 'Fi3w0'}`;
       if (art) {
         art.classList.toggle('no-art', !d.now.album_art_url);
         art.style.background = d.now.album_art_url
@@ -925,8 +993,8 @@
       recentList.replaceChildren();
       d.recent.forEach((t, i) => {
         const li = document.createElement('li');
-        const a = document.createElement('a');
-        a.href = '#';
+        const a = document.createElement('div');
+        a.className = 'recent-track';
         const cover = document.createElement('span');
         cover.className = 'recent-tracks__cover';
         cover.classList.toggle('no-art', !t.album_art_url);
@@ -1154,12 +1222,35 @@
   async function pingHealth() {
     const el = $('#last-sync');
     const h  = await apiGet('/api/health', { timeout: 2500 });
-    if (el) el.textContent = h?.ok ? 'just now · api ok' : 'offline · placeholder data';
+    if (el) el.textContent = h?.ok ? 'just now · api ok' : 'offline · data unavailable';
   }
 
   function tickSync() {
     pingHealth();
     setInterval(pingHealth, 30_000);
+  }
+
+
+  // ─────────── idle home mode ───────────
+  function bindIdleMode() {
+    const idle = $('#idle-home');
+    const idleTime = $('#idle-time');
+    const idleDate = $('#idle-date');
+    if (!idle || !idleTime || !idleDate) return;
+    let timer;
+    const paint = () => {
+      const now = new Date();
+      idleTime.textContent = now.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+      idleDate.textContent = now.toLocaleDateString([], { weekday: 'long', month: 'long', day: 'numeric' });
+    };
+    const wake = () => {
+      document.documentElement.removeAttribute('data-idle');
+      clearTimeout(timer);
+      timer = setTimeout(() => { paint(); document.documentElement.setAttribute('data-idle', 'on'); }, 180000);
+    };
+    ['pointerdown', 'keydown', 'wheel', 'touchstart'].forEach(type => document.addEventListener(type, wake, { passive: true }));
+    setInterval(() => { if (document.documentElement.dataset.idle === 'on') paint(); }, 30000);
+    wake();
   }
 
   // ─────────── init ───────────
@@ -1174,12 +1265,13 @@
     bindSearch();
     bindEasterEggs();
     bindEditMode();
+    bindIdleMode();
     rotateQuote();
     setInterval(rotateQuote, 30_000);
     tickSync();
     setTimeout(animateCountUps, 350);
 
-    // providers — graceful: keep mock layout if api returns null
+    // Providers render honest unavailable states when an API is not configured.
     loadMc();
     loadSpotify();
     loadGithub();

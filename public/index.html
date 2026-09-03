@@ -11,7 +11,7 @@
     rel="stylesheet"
   />
   <link rel="stylesheet" href="styles.css?v=22" />
-  <link rel="stylesheet" href="tweaks.css?v=13" />
+  <link rel="stylesheet" href="tweaks.css?v=15" />
 </head>
 <body>
   <!-- atmospheric layers -->
@@ -29,7 +29,7 @@
       <div class="masthead__left">
         <div class="kicker">
           <span class="kicker__dot"></span>
-          <span class="kicker__date" id="kicker-date">—</span>
+          <span class="kicker__date">fiw://home</span><span class="kicker__mode">night console</span>
         </div>
         <h1 class="greeting">
           <span class="greeting__pre">good <em id="time-of-day">evening</em>,</span>
@@ -61,7 +61,8 @@
 
     <!-- ─────────── search ─────────── -->
     <section class="search-row">
-      <form class="search" id="search-form" action="https://www.google.com/search" method="get">
+      <form class="search" id="search-form" role="search" autocomplete="off">
+        <label class="sr-only" for="search-input">Search or open a URL</label>
         <svg class="search__icon" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
           <circle cx="11" cy="11" r="7"/>
           <path d="m20 20-3.5-3.5"/>
@@ -71,13 +72,17 @@
           name="q"
           id="search-input"
           class="search__input"
-          placeholder="search the web, or type a command…"
+          placeholder="Search or enter an address"
           autocomplete="off"
           spellcheck="false"
         />
-        <span class="search__hint" id="search-hint">try <code>g</code>, <code>yt</code>, <code>w</code> + query</span>
+        <span class="search__provider" id="search-provider" aria-hidden="true">Google</span>
         <kbd class="search__kbd">/</kbd>
       </form>
+      <div class="search-menu" id="search-menu" hidden>
+        <div class="search-menu__head"><span>On this device</span><span>arrows to move · enter to open</span></div>
+        <ul class="search-menu__list" id="search-menu-list"></ul>
+      </div>
       <ul class="quicklinks" id="quicklinks">
         <li><a class="ql" href="https://github.com" style="--ql-c:#a78bfa"><span class="ql__dot"></span>github</a></li>
         <li><a class="ql" href="https://youtube.com" style="--ql-c:#ef4444"><span class="ql__dot"></span>youtube</a></li>
@@ -98,16 +103,16 @@
           <span class="card__eyebrow"><span class="live-dot live-dot--green"></span>now playing</span>
           <span class="card__source">spotify</span>
         </header>
-        <a class="spotify" href="https://open.spotify.com/track/placeholder" target="_blank" rel="noopener">
+        <div class="spotify">
           <div class="spotify__art">
             <div class="spotify__art-img" id="sp-art" aria-hidden="true"></div>
             <div class="spotify__art-glow" id="sp-glow" aria-hidden="true"></div>
             <div class="spotify__art-vinyl" aria-hidden="true"></div>
           </div>
           <div class="spotify__meta">
-            <div class="spotify__title" id="sp-title">Black Eye</div>
-            <div class="spotify__artist" id="sp-artist">Allie X</div>
-            <div class="spotify__album" id="sp-album">Cape God · 2020 · track 04 of 12</div>
+            <div class="spotify__title" id="sp-title">Nothing playing</div>
+            <div class="spotify__artist" id="sp-artist">Waiting for Last.fm</div>
+            <div class="spotify__album" id="sp-album">Album data unavailable</div>
             <div class="spotify__progress" id="sp-progress" style="display:none">
               <div class="spotify__bar"><span id="sp-fill"></span></div>
               <div class="spotify__times">
@@ -119,7 +124,7 @@
               <span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span><span></span>
             </div>
           </div>
-        </a>
+        </div>
         <div class="recent-tracks">
           <div class="recent-tracks__label">recently played · 24h</div>
           <ul class="recent-tracks__list"></ul>
@@ -179,56 +184,7 @@
           <span class="card__eyebrow">following · <span id="twitch-live-count">0</span> live</span>
           <a class="card__source card__source--link" href="https://twitch.tv/directory/following">twitch ↗</a>
         </header>
-        <ul class="streamers">
-          <li><a href="https://twitch.tv/dougdoug" class="streamer">
-            <span class="streamer__av" style="--c1:#065f46;--c2:#6ee7b7"></span>
-            <span class="streamer__main">
-              <span class="streamer__name">DougDoug</span>
-              <span class="streamer__game">offline</span>
-            </span>
-            <span class="streamer__viewers streamer__viewers--off">offline</span>
-          </a></li>
-          <li><a href="https://twitch.tv/t2x2" class="streamer">
-            <span class="streamer__av" style="--c1:#1e40af;--c2:#60a5fa"></span>
-            <span class="streamer__main">
-              <span class="streamer__name">t2x2</span>
-              <span class="streamer__game">offline</span>
-            </span>
-            <span class="streamer__viewers streamer__viewers--off">offline</span>
-          </a></li>
-          <li><a href="https://twitch.tv/5opka" class="streamer">
-            <span class="streamer__av" style="--c1:#7c3aed;--c2:#a78bfa"></span>
-            <span class="streamer__main">
-              <span class="streamer__name">5opka</span>
-              <span class="streamer__game">offline</span>
-            </span>
-            <span class="streamer__viewers streamer__viewers--off">offline</span>
-          </a></li>
-          <li><a href="https://twitch.tv/mellsher" class="streamer">
-            <span class="streamer__av" style="--c1:#831843;--c2:#fb7185"></span>
-            <span class="streamer__main">
-              <span class="streamer__name">mellsher</span>
-              <span class="streamer__game">offline</span>
-            </span>
-            <span class="streamer__viewers streamer__viewers--off">offline</span>
-          </a></li>
-          <li><a href="https://twitch.tv/stintik" class="streamer">
-            <span class="streamer__av" style="--c1:#134e4a;--c2:#34d399"></span>
-            <span class="streamer__main">
-              <span class="streamer__name">stintik</span>
-              <span class="streamer__game">offline</span>
-            </span>
-            <span class="streamer__viewers streamer__viewers--off">offline</span>
-          </a></li>
-          <li><a href="https://twitch.tv/mazellovvv" class="streamer">
-            <span class="streamer__av" style="--c1:#4c1d95;--c2:#a78bfa"></span>
-            <span class="streamer__main">
-              <span class="streamer__name">mazellovvv</span>
-              <span class="streamer__game">offline</span>
-            </span>
-            <span class="streamer__viewers streamer__viewers--off">offline</span>
-          </a></li>
-        </ul>
+        <ul class="streamers"><li class="widget-empty">Twitch data unavailable</li></ul>
       </article>
 
       <!-- ─── minecraft ─── -->
@@ -260,11 +216,7 @@
             <div class="mc__players-num"><span data-countup="0">0</span><span class="mc__players-max">/—</span></div>
             <div class="mc__players-meta">
               <span class="mc__players-lbl">online now</span>
-              <ul class="mc__players-list">
-                <li><span class="mc__pl-skin" style="--c1:#a78bfa"></span>fiw</li>
-                <li><span class="mc__pl-skin" style="--c1:#34d399"></span>milo</li>
-                <li><span class="mc__pl-skin" style="--c1:#fb7185"></span>vex</li>
-              </ul>
+              <ul class="mc__players-list"><li class="widget-empty">No players online</li></ul>
             </div>
           </div>
         </div>
@@ -276,48 +228,7 @@
           <span class="card__eyebrow">recently played</span>
           <a class="card__source card__source--link" href="https://steamcommunity.com" target="_blank" rel="noopener">steam ↗</a>
         </header>
-        <ul class="steam-list">
-          <li><a class="steam-game" href="https://store.steampowered.com/app/1145350" target="_blank" rel="noopener">
-            <span class="steam-game__cover" style="--c1:#7c2d12;--c2:#f97316"></span>
-            <span class="steam-game__main">
-              <span class="steam-game__name">Hades II</span>
-              <span class="steam-game__sub">last 2h ago · 42.6h total</span>
-            </span>
-            <span class="steam-game__bar"><span style="--w:84%"></span></span>
-          </a></li>
-          <li><a class="steam-game" href="https://store.steampowered.com/app/427520" target="_blank" rel="noopener">
-            <span class="steam-game__cover" style="--c1:#1e3a8a;--c2:#3b82f6"></span>
-            <span class="steam-game__main">
-              <span class="steam-game__name">Factorio</span>
-              <span class="steam-game__sub">yesterday · 31.4h total</span>
-            </span>
-            <span class="steam-game__bar"><span style="--w:62%"></span></span>
-          </a></li>
-          <li><a class="steam-game" href="https://store.steampowered.com/app/632470" target="_blank" rel="noopener">
-            <span class="steam-game__cover" style="--c1:#3f1d63;--c2:#a855f7"></span>
-            <span class="steam-game__main">
-              <span class="steam-game__name">Disco Elysium</span>
-              <span class="steam-game__sub">2 days ago · 19.2h</span>
-            </span>
-            <span class="steam-game__bar"><span style="--w:38%"></span></span>
-          </a></li>
-          <li><a class="steam-game" href="https://store.steampowered.com/app/2379780" target="_blank" rel="noopener">
-            <span class="steam-game__cover" style="--c1:#7c2d12;--c2:#fbbf24"></span>
-            <span class="steam-game__main">
-              <span class="steam-game__name">Balatro</span>
-              <span class="steam-game__sub">3 days ago · 12.0h</span>
-            </span>
-            <span class="steam-game__bar"><span style="--w:24%"></span></span>
-          </a></li>
-          <li><a class="steam-game" href="https://store.steampowered.com/app/250900" target="_blank" rel="noopener">
-            <span class="steam-game__cover" style="--c1:#0c4a6e;--c2:#22d3ee"></span>
-            <span class="steam-game__main">
-              <span class="steam-game__name">Binding of Isaac: Rebirth</span>
-              <span class="steam-game__sub">5 days ago · 187.4h</span>
-            </span>
-            <span class="steam-game__bar"><span style="--w:18%"></span></span>
-          </a></li>
-        </ul>
+        <ul class="steam-list"><li class="widget-empty">Steam data unavailable</li></ul>
         <div class="steam-list__footer">
           <span class="steam-list__ach-label">last achievement</span>
           <span class="steam-list__ach" id="steam-ach">—</span>
@@ -386,6 +297,14 @@
     </footer>
   </main>
 
+
+  <section class="idle-home" id="idle-home" aria-hidden="true">
+    <div class="idle-home__mark">FIW / HOME</div>
+    <time class="idle-home__time" id="idle-time">00:00</time>
+    <div class="idle-home__date" id="idle-date"></div>
+    <div class="idle-home__hint">press any key to return</div>
+  </section>
+
   <!-- ─────────── settings panel ─────────── -->
   <aside class="panel" id="panel" aria-hidden="true">
     <div class="panel__scrim" data-close></div>
@@ -413,11 +332,6 @@
               <span class="theme-card__swatch" style="--a:#07021a;--b:#ff2d95;--c:#00f0ff"></span>
               <span class="theme-card__name">Neon Tokyo</span>
               <span class="theme-card__sub">midnight scanlines</span>
-            </button>
-            <button class="theme-card" data-theme-set="paper">
-              <span class="theme-card__swatch" style="--a:#f3eee2;--b:#b91c1c;--c:#1a1614"></span>
-              <span class="theme-card__name">Paperwhite</span>
-              <span class="theme-card__sub">newsprint &amp; ink</span>
             </button>
             <button class="theme-card" data-theme-set="catppuccin">
               <span class="theme-card__swatch" style="--a:#1e1e2e;--b:#cba6f7;--c:#89b4fa"></span>
@@ -482,9 +396,23 @@
           <label class="row"><span>show seconds</span><input type="checkbox" data-setting="seconds" class="toggle"></label>
           <label class="row"><span>12-hour clock</span><input type="checkbox" data-setting="hour12" class="toggle"></label>
           <label class="row"><span>grain texture</span><input type="checkbox" data-setting="grain" class="toggle" checked></label>
-          <label class="row"><span>animated background <em>(uses GPU)</em></span><input type="checkbox" data-setting="bgAnim" class="toggle"></label>
           <label class="row"><span>compact density</span><input type="checkbox" data-setting="compact" class="toggle"></label>
           <label class="row"><span>night owl <em>(auto dark theme after 10pm)</em></span><input type="checkbox" data-setting="autoNight" class="toggle"></label>
+        </section>
+
+        <section class="panel__section">
+          <h3 class="panel__section-title">search</h3>
+          <label class="row row--select">
+            <span>search provider</span>
+            <select data-setting="searchProvider" class="select">
+              <option value="duckduckgo">DuckDuckGo</option>
+              <option value="brave">Brave Search</option>
+              <option value="startpage">Startpage</option>
+              <option value="google">Google</option>
+            </select>
+          </label>
+          <label class="row"><span>remember searches <em>(this device only)</em></span><input type="checkbox" data-setting="searchHistory" class="toggle"></label>
+          <p class="panel__note">No remote suggestions. Addresses and commands are processed in this browser; search terms go only to the selected provider.</p>
         </section>
 
         <section class="panel__section">
@@ -562,27 +490,6 @@
           <button class="panel__btn panel__btn--sec" id="ql-add-btn">+ add link</button>
         </section>
 
-        <section class="panel__section">
-          <h3 class="panel__section-title">silly fun</h3>
-          <label class="row"><span>confetti <em>(click greeting × 5)</em></span><input type="checkbox" data-setting="confetti" class="toggle"></label>
-          <label class="row"><span>cursor sparkles ✨</span><input type="checkbox" data-setting="cursor" class="toggle"></label>
-          <label class="row"><span>rotate on konami code</span><input type="checkbox" data-setting="tilt" class="toggle"></label>
-          <label class="row"><span>comic sans mode 🤡</span><input type="checkbox" data-setting="comicSans" class="toggle"></label>
-          <label class="row"><span>rainbow accents 🌈</span><input type="checkbox" data-setting="rainbow" class="toggle"></label>
-          <label class="row"><span>upside down 🙃</span><input type="checkbox" data-setting="upsideDown" class="toggle"></label>
-          <label class="row"><span>everything wiggles on hover</span><input type="checkbox" data-setting="wiggle" class="toggle"></label>
-          <label class="row"><span>tiny mode <em>(0.75×)</em></span><input type="checkbox" data-setting="tiny" class="toggle"></label>
-          <label class="row"><span>chonky mode <em>(1.15×)</em></span><input type="checkbox" data-setting="chonky" class="toggle"></label>
-          <label class="row"><span>crt scanlines 📺</span><input type="checkbox" data-setting="crt" class="toggle"></label>
-          <label class="row"><span>print this on a typewriter feel</span><input type="checkbox" data-setting="typewriter" class="toggle"></label>
-          <label class="row"><span>pet rock 🪨</span><input type="checkbox" data-setting="rock" class="toggle"></label>
-          <label class="row"><span>snow ❄️</span><input type="checkbox" data-setting="snow" class="toggle"></label>
-          <label class="row"><span>party mode 🎉 <em>(hue-cycling page)</em></span><input type="checkbox" data-setting="party" class="toggle"></label>
-          <label class="row row--input">
-            <span>name your rock</span>
-            <input type="text" data-setting="rockName" class="input" placeholder="steve" maxlength="14">
-          </label>
-        </section>
 
         <section class="panel__section">
           <h3 class="panel__section-title">widgets</h3>
@@ -612,6 +519,6 @@
   <!-- confetti container -->
   <div class="confetti" id="confetti" aria-hidden="true"></div>
 
-  <script src="app.v2.js?v=11"></script>
+  <script src="app.v2.js?v=12"></script>
 </body>
 </html>
