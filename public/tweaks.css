@@ -74,9 +74,10 @@ body { background: var(--bg); }
 
 /* ---------- zones and workspaces ---------- */
 .workspace-zone { display:grid; grid-template-columns:repeat(12,minmax(0,1fr)); gap:var(--profile-gap); }
-.primary-zone > [data-layout-item="github"] { grid-column:span 7; min-height:560px; }
-.primary-zone > [data-layout-item="spotify"] { grid-column:span 5; min-height:560px; }
-.primary-zone > [data-layout-item="discord"] { grid-column:span 12; min-height:278px; }
+.primary-zone { --primary-row-height:clamp(360px,calc(100svh - 300px),390px); align-items:stretch; }
+.primary-zone > [data-layout-item="github"] { grid-column:span 4; height:var(--primary-row-height); }
+.primary-zone > [data-layout-item="spotify"] { grid-column:span 5; height:var(--primary-row-height); }
+.primary-zone > [data-layout-item="discord"] { grid-column:span 3; height:var(--primary-row-height); }
 .secondary-zone > [data-layout-item="home"] { grid-column:span 7; }
 .secondary-zone > [data-layout-item="live"] { grid-column:span 5; }
 .secondary-zone > [data-layout-item="games"], .secondary-zone > [data-layout-item="reading"] { grid-column:span 6; }
@@ -114,56 +115,55 @@ body { background: var(--bg); }
 
 /* ---------- GitHub workbench ---------- */
 .card--github { padding:20px; }
-.card--github .gh { display:grid; grid-template-rows:auto auto minmax(0,1fr); gap:16px; }
-.gh__stats { gap:8px; }
-.gh__stat { padding:11px 12px; border-radius:6px; background:var(--surface-strong); }
-.gh__num { font-family:var(--f-body); font-size:30px; font-weight:520; }
-.gh__heatwrap { min-width:0; overflow-x:auto; padding-bottom:3px; }
-.gh__heat { --cell:auto; width:100%; min-width:350px; display:grid; grid-auto-flow:column; grid-template-columns:repeat(14,minmax(9px,1fr)); grid-template-rows:repeat(7,minmax(9px,1fr)); gap:3px; justify-content:stretch; }
-.gh__heat span { width:auto; height:auto; aspect-ratio:1; border-radius:2px; }
-.gh__commits { min-height:0; overflow-y:auto; border-top:1px solid var(--hairline); }
-.gh__commits a { display:grid; grid-template-columns:minmax(0,1fr) minmax(90px,auto); gap:14px; align-items:center; min-height:58px; padding:9px 4px; }
+.card--github .gh { display:grid; grid-template-rows:auto auto minmax(0,1fr); gap:9px; }
+.gh__stats { gap:5px; }
+.gh__stat { padding:7px 9px; border-radius:6px; background:var(--surface-strong); }
+.gh__num { font-family:var(--f-body); font-size:24px; font-weight:520; }
+.gh__heatwrap { min-width:0; overflow:hidden; padding-bottom:1px; }
+.gh__heat { --cell:9px; width:max-content; min-width:0; display:grid; grid-auto-flow:column; grid-template-columns:none; grid-template-rows:repeat(7,var(--cell)); gap:2px; justify-content:start; }
+.gh__heat span { width:var(--cell); height:var(--cell); aspect-ratio:auto; border-radius:2px; }
+.gh__commits { min-height:0; overflow:hidden; border-top:1px solid var(--hairline); }
+.gh__commits a { display:grid; grid-template-columns:minmax(0,1fr) minmax(72px,auto); gap:8px; align-items:center; min-height:43px; padding:4px; }
 .gh__commits a:hover { padding-left:8px; background:color-mix(in oklab,var(--surface-strong) 52%,transparent); }
-.gh__commit-main { display:grid; min-width:0; gap:6px; }
-.gh__msg { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--text); font:13px var(--f-body); }
-.gh__commit-details { display:flex; min-width:0; gap:9px; color:var(--muted); font:9px var(--f-mono); }
+.gh__commit-main { display:grid; min-width:0; gap:3px; }
+.gh__msg { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--text); font:12px var(--f-body); }
+.gh__commit-details { display:flex; min-width:0; gap:7px; color:var(--muted); font:8px var(--f-mono); }
 .gh__sha { color:var(--accent); }
 .gh__branch::before { content:"branch "; color:var(--muted); }
 .gh__time { margin-left:auto; }
-.gh__repo { max-width:150px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; padding:4px 7px; border:1px solid var(--hairline); border-radius:4px; color:var(--text-soft); text-align:right; font:9px var(--f-mono); }
+.gh__repo { max-width:105px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; padding:3px 5px; border:1px solid var(--hairline); border-radius:4px; color:var(--text-soft); text-align:right; font:8px var(--f-mono); }
 
 /* ---------- music room ---------- */
 .card--spotify { padding:20px; }
-.card--spotify .spotify { flex:0 0 auto; display:grid; grid-template-columns:190px minmax(0,1fr); gap:24px; align-items:center; cursor:default; }
-.spotify__art { width:190px; height:190px; }
+.card--spotify .spotify { flex:0 0 auto; display:grid; grid-template-columns:122px minmax(0,1fr); gap:15px; align-items:center; cursor:default; }
+.spotify__art { width:122px; height:122px; }
 .spotify__art-img { border-radius:var(--profile-radius); box-shadow:0 18px 36px -28px rgba(0,0,0,.9); }
 .spotify__art-glow, .spotify__art-vinyl { display:none; }
-.spotify__title { font:560 clamp(25px,2.2vw,36px)/1.08 var(--f-body); font-style:normal; letter-spacing:-.035em; white-space:normal; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; }
-.spotify__artist { margin-top:7px; font-size:15px; }
-.spotify__album { margin-top:6px; }
-.eq { height:28px; }
-.recent-tracks { flex:1; min-height:0; margin-top:17px; padding-top:13px; border-top:1px solid var(--hairline); }
+.spotify__title { font:560 clamp(21px,1.7vw,28px)/1.08 var(--f-body); font-style:normal; letter-spacing:-.035em; white-space:normal; display:-webkit-box; -webkit-line-clamp:2; -webkit-box-orient:vertical; }
+.spotify__artist { margin-top:5px; font-size:13px; }
+.spotify__album { margin-top:4px; }
+.eq { height:22px; }
+.recent-tracks { flex:1; min-height:0; margin-top:10px; padding-top:8px; border-top:1px solid var(--hairline); }
 .recent-tracks__label { letter-spacing:.13em; }
-.recent-tracks__list { display:grid; grid-template-columns:1fr 1fr; gap:2px 10px; max-height:none; overflow:visible; }
-.recent-track { display:grid; grid-template-columns:30px minmax(0,1fr) auto; gap:9px; align-items:center; padding:6px 5px; border-radius:5px; }
+.recent-tracks__list { display:grid; grid-template-columns:1fr 1fr; gap:0 8px; max-height:none; overflow:visible; }
+.recent-track { display:grid; grid-template-columns:25px minmax(0,1fr) auto; gap:7px; align-items:center; padding:3px 4px; border-radius:5px; }
 a.recent-track:hover { background:var(--surface-strong); }
-.recent-tracks__cover { width:30px; height:30px; }
-.recent-tracks__name { font:12px var(--f-body); font-style:normal; }
+.recent-tracks__cover { width:25px; height:25px; }
+.recent-tracks__name { font:11px var(--f-body); font-style:normal; }
 .recent-tracks__artist { display:none; }
 .recent-tracks__time { font-size:9px; }
 
 /* ---------- Discord primary surface ---------- */
-.card--discord { display:grid; grid-template-columns:minmax(280px,.7fr) minmax(0,1.3fr); grid-template-rows:auto 1fr; gap:0 28px; padding:20px; }
-.card--discord > .card__head { grid-column:1/-1; }
-.card--discord .discord { display:grid; grid-template-columns:82px minmax(0,1fr); column-gap:18px; align-items:center; padding-right:26px; border-right:1px solid var(--hairline); }
-.discord__avatar { width:82px; height:82px; border-radius:18px; background-clip:padding-box; }
+.card--discord { display:flex; padding:20px; }
+.card--discord .discord { display:grid; grid-template-columns:62px minmax(0,1fr); column-gap:13px; align-items:center; padding:0 0 14px; border-bottom:1px solid var(--hairline); }
+.discord__avatar { width:62px; height:62px; border-radius:15px; background-clip:padding-box; }
 .discord__presence { width:18px; height:18px; right:-4px; bottom:-4px; border-width:4px; }
 .discord__main { min-width:0; overflow:hidden; }
-.discord__name { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font:560 26px var(--f-body); font-style:normal; }
+.discord__name { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font:560 20px var(--f-body); font-style:normal; }
 .discord__activity, .discord__act-detail { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-.card--discord .discord__history { min-height:0; max-height:190px; margin:0; padding:0 4px 0 0; border:0; overflow-y:auto; }
+.card--discord .discord__history { flex:1; min-height:0; max-height:none; margin:12px 0 0; padding:0; border:0; overflow:hidden; }
 .discord__last { margin-bottom:10px; color:var(--text-soft); }
-.discord__timeline li { padding:6px 7px; border-radius:4px; background:color-mix(in oklab,var(--surface-strong) 55%,transparent); }
+.discord__timeline li { padding:5px 6px; border-radius:4px; background:color-mix(in oklab,var(--surface-strong) 55%,transparent); }
 
 /* ---------- grouped secondary content ---------- */
 .workspace--home { min-height:500px; }
@@ -172,9 +172,10 @@ a.recent-track:hover { background:var(--surface-strong); }
 .card--twitch .streamers { display:flex; flex-direction:column; justify-content:flex-start; }
 .spotify__title, .streamer__name, .steam-game__name, .wish__name, .news__title { font-family:var(--f-body); font-style:normal; }
 .streamer:hover, .steam-game:hover { transform:none; background:var(--surface-strong); }
-.steam-list__footer { flex:0 0 auto; min-height:26px; margin-top:7px; padding-top:7px; flex-direction:row; align-items:baseline; gap:8px; overflow:hidden; }
-.steam-list__ach-label { flex:0 0 auto; font-size:8px; letter-spacing:.1em; color:var(--muted); }
-.steam-list__ach { min-width:0; margin:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--muted); font:9px var(--f-mono); font-style:normal; }
+.steam-list__footer[hidden] { display:none !important; }
+.steam-list__footer { flex:0 0 auto; min-height:18px; margin-top:4px; padding-top:4px; flex-direction:row; align-items:baseline; gap:8px; overflow:hidden; }
+.steam-list__ach-label { flex:0 0 auto; font-size:7px; letter-spacing:.1em; color:var(--muted); }
+.steam-list__ach { min-width:0; margin:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--muted); font:8px var(--f-mono); font-style:normal; }
 .news__item:hover { padding-left:6px; }
 .news__item::before { display:none; }
 .news__item:hover .news__title { color:var(--accent); }
@@ -201,9 +202,13 @@ a.recent-track:hover { background:var(--surface-strong); }
 [data-idle="on"] .masthead, [data-idle="on"] .primary-zone { opacity:.92; }
 
 /* ---------- responsive ---------- */
-@media (max-width:1180px) {
-  .primary-zone > [data-layout-item] { grid-column:span 12 !important; min-height:auto; }
-  .card--github, .card--spotify { min-height:540px; }
+@media (max-width:1120px) {
+  .primary-zone > [data-layout-item="github"], .primary-zone > [data-layout-item="spotify"] { grid-column:span 6; }
+  .primary-zone > [data-layout-item="discord"] { grid-column:span 12; height:230px; }
+  .card--discord { display:grid; grid-template-columns:minmax(250px,.7fr) minmax(0,1.3fr); grid-template-rows:auto 1fr; gap:0 22px; }
+  .card--discord > .card__head { grid-column:1/-1; }
+  .card--discord .discord { padding:0 20px 0 0; border:0; border-right:1px solid var(--hairline); }
+  .card--discord .discord__history { margin:0; }
   .secondary-zone > [data-layout-item] { grid-column:span 12; }
   .workspace__split--home { grid-template-columns:1.2fr .8fr; }
 }
@@ -215,6 +220,7 @@ a.recent-track:hover { background:var(--surface-strong); }
   .search__provider { display:none; }
   .search-menu__head span:last-child { display:none; }
   .workspace-zone { display:flex; flex-direction:column; }
+  .primary-zone > [data-layout-item] { height:auto; }
   .workspace__split--home { grid-template-columns:1fr; min-height:0; }
   .workspace__panels { min-height:0; }
   .card--github, .card--spotify, .card--discord { min-height:0; }
@@ -252,39 +258,3 @@ a.recent-track:hover { background:var(--surface-strong); }
 
 /* Local system font stack: no third-party font request on new-tab load. */
 :root { --f-body: ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; --f-mono: ui-monospace, "SFMono-Regular", Consolas, monospace; --f-display: Georgia, "Times New Roman", serif; }
-
-
-/* v1.1 compact primary row */
-.primary-zone > [data-layout-item="github"],
-.primary-zone > [data-layout-item="spotify"] { min-height:460px; max-height:460px; }
-.card--github, .card--spotify { min-height:0; }
-.card--github .gh { gap:11px; }
-.gh__stats { gap:6px; }
-.gh__stat { padding:8px 10px; }
-.gh__num { font-size:25px; }
-.gh__heat { min-width:320px; gap:2px; }
-.gh__commits a { min-height:50px; padding:6px 4px; }
-.card--spotify .spotify { grid-template-columns:145px minmax(0,1fr); gap:18px; }
-.spotify__art { width:145px; height:145px; }
-.spotify__title { font-size:clamp(22px,2vw,31px); }
-.recent-tracks { margin-top:12px; padding-top:9px; }
-.recent-tracks__label { margin-bottom:4px; }
-.recent-tracks__list { gap:0 8px; }
-.recent-track { grid-template-columns:25px minmax(0,1fr) auto; gap:7px; padding:3px 4px; }
-.recent-tracks__cover { width:25px; height:25px; }
-.recent-tracks__name { font-size:11px; }
-.steam-list__footer[hidden] { display:none !important; }
-.steam-list__footer { min-height:18px; padding-top:4px; margin-top:4px; }
-.steam-list__ach-label { font-size:7px; }
-.steam-list__ach { font-size:8px; }
-@media (max-width:1180px) {
-  .primary-zone > [data-layout-item="github"],
-  .primary-zone > [data-layout-item="spotify"] { min-height:460px; max-height:460px; }
-  .card--github, .card--spotify { min-height:0; }
-}
-@media (max-width:800px) {
-  .primary-zone > [data-layout-item="github"],
-  .primary-zone > [data-layout-item="spotify"] { min-height:0; max-height:none; }
-  .card--spotify .spotify { grid-template-columns:104px minmax(0,1fr); }
-  .spotify__art { width:104px; height:104px; }
-}

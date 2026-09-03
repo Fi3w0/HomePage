@@ -847,7 +847,7 @@
     const ul = $('.gh__commits');
     if (!ul) return;
     ul.replaceChildren();
-    (d.commits ?? []).slice(0, 8).forEach(c => {
+    (d.commits ?? []).slice(0, 4).forEach(c => {
       const li = document.createElement('li');
       const a  = document.createElement('a');
       a.href = c.url; a.target = '_blank'; a.rel = 'noopener';
