@@ -1221,11 +1221,11 @@
       tl.replaceChildren();
       if (historySummary) historySummary.textContent = 'no tracked sessions';
     }
+    renderDiscordJournal(d);
   }
 
   async function loadDiscord() { renderDiscord(await apiGet('/api/discord/presence', { timeout: 6000 })); }
 
-    renderDiscordJournal(d);
   // ─────────── steam ───────────
   function fmtLastPlayed(ts) {
     if (!ts) return null;
