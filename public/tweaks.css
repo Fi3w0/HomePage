@@ -169,7 +169,7 @@ a.recent-track:hover { background:var(--surface-strong); }
 .discord__status-note { min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--muted); }
 .discord__activity { margin-top:5px; }
 .discord__activity, .discord__act-detail { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
-.card--discord .discord__history { flex:1; min-height:0; max-height:none; margin:11px 0 0; padding:0; border:0; overflow:hidden; }
+.card--discord .discord__history { flex:1; min-height:0; max-height:none; margin:11px 0 0; padding:0 3px 0 0; border:0; overflow-y:auto; scrollbar-gutter:stable; }
 .discord__history-head { display:flex; justify-content:space-between; gap:8px; align-items:baseline; margin-bottom:7px; }
 .discord__history-summary { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--accent); font:8px var(--f-mono); }
 .discord__last { margin:3px 0 9px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--text-soft); font-size:10px; }
@@ -179,6 +179,19 @@ a.recent-track:hover { background:var(--surface-strong); }
 .discord__t-title { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .discord__t-age { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--muted); font:8px var(--f-mono); }
 .discord__t-icon { color:var(--accent); }
+.discord__journal { margin-top:10px; padding-top:8px; border-top:1px solid var(--hairline); }
+.discord__journal .discord__history-head { margin-bottom:5px; }
+.discord__journal-list { display:grid; gap:3px; }
+.discord__journal-list li { display:grid; grid-template-columns:6px minmax(0,1fr) auto; gap:7px; align-items:center; min-height:34px; padding:4px 6px; border-radius:4px; background:color-mix(in oklab,var(--surface-strong) 42%,transparent); }
+.discord__journal-dot { width:6px; height:6px; border-radius:50%; background:var(--green); }
+.discord__journal-dot[data-status="idle"] { background:#e5b567; }
+.discord__journal-dot[data-status="dnd"] { background:var(--live); }
+.discord__journal-dot[data-status="offline"] { background:var(--muted); }
+.discord__journal-main { display:grid; min-width:0; gap:1px; }
+.discord__journal-title { color:var(--text-soft); font:8px var(--f-mono); text-transform:uppercase; letter-spacing:.08em; }
+.discord__journal-detail { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--text); font-size:10px; }
+.discord__journal-time { color:var(--muted); font:8px var(--f-mono); white-space:nowrap; }
+
 
 /* ---------- grouped secondary content ---------- */
 .workspace--home { min-height:500px; }

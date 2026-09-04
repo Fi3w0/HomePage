@@ -5,7 +5,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <title>home — fiw</title>
   <link rel="stylesheet" href="styles.css?v=23" />
-  <link rel="stylesheet" href="tweaks.css?v=25" />
+  <link rel="stylesheet" href="tweaks.css?v=26" />
 </head>
 <body>
   <!-- atmospheric layers -->
@@ -171,6 +171,13 @@
           <div class="discord__last" id="discord-last"></div>
           <div class="discord__history-label" style="margin-top:8px">longest today</div>
           <ul class="discord__timeline" id="discord-timeline"></ul>
+          <div class="discord__journal">
+            <div class="discord__history-head">
+              <span class="discord__history-label">observed on this device</span>
+              <span class="discord__history-summary" id="discord-journal-summary">local only</span>
+            </div>
+            <ol class="discord__journal-list" id="discord-journal-list"></ol>
+          </div>
         </div>
       </article>
     </section>
@@ -425,6 +432,6 @@
   <!-- confetti container -->
   <div class="confetti" id="confetti" aria-hidden="true"></div>
 
-  <script src="app.v2.js?v=26"></script>
+  <script src="app.v2.js?v=27"></script>
 </body>
 </html>

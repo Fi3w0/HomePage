@@ -882,7 +882,9 @@
     if (m < 1) return 'just now';
     if (m < 60) return `${m}m ago`;
     const h = Math.floor(m / 60);
-    return `${h}h ago`;
+    if (h < 24) return `${h}h ago`;
+    const days = Math.floor(h / 24);
+    return `${days}d ago`;
   }
 
   function renderSpotify(d) {
@@ -1061,6 +1063,14 @@
 
   // ─────────── discord ───────────
   const DISCORD_ACT_TYPES = ["playing", "streaming", "listening", "watching", "custom", "competing"];
+  const DISCORD_JOURNAL_KEY = 'home-page.discord-journal.v1';
+
+  function readDiscordJournal() {
+    try {
+      const value = JSON.parse(localStorage.getItem(DISCORD_JOURNAL_KEY) || '[]');
+      return Array.isArray(value) ? value.slice(0, 12) : [];
+    } catch { return []; }
+  }
 
   function fmtMinutes(minutes) {
     const value = Math.max(0, Math.round(Number(minutes) || 0));
@@ -1068,6 +1078,54 @@
     const hours = Math.floor(value / 60);
     const rest = value % 60;
     return rest ? `${hours}h ${rest}m` : `${hours}h`;
+  }
+
+  function discordJournalSnapshot(d) {
+    const current = d.current_activities?.[0];
+    const recent = d.last_activity;
+    let label = d.status || 'offline';
+    let name = 'No activity reported';
+    if (current) {
+      label = current.label || DISCORD_ACT_TYPES[current.type] || 'playing';
+      name = [current.name, current.details].filter(Boolean).join(' · ');
+    } else if (d.spotify) {
+      label = 'listening';
+      name = [d.spotify.song, d.spotify.artist].filter(Boolean).join(' · ');
+    } else if (recent) {
+      label = `last ${recent.label || 'activity'}`;
+      name = recent.name || 'Recent activity';
+    }
+    const status = d.status || 'offline';
+    const trimmedName = String(name).slice(0, 96);
+    return { signature: `${status}|${label}|${trimmedName}`, status, label, name: trimmedName, at: Date.now() };
+  }
+
+  function updateDiscordJournal(d) {
+    const journal = readDiscordJournal();
+    const snapshot = discordJournalSnapshot(d);
+    const changed = journal[0]?.signature !== snapshot.signature;
+    if (changed) journal.unshift(snapshot);
+    const next = journal.slice(0, 12);
+    if (changed) try { localStorage.setItem(DISCORD_JOURNAL_KEY, JSON.stringify(next)); } catch {}
+    return next;
+  }
+
+  function renderDiscordJournal(d) {
+    const list = $('#discord-journal-list');
+    const summary = $('#discord-journal-summary');
+    if (!list) return;
+    const entries = updateDiscordJournal(d);
+    list.replaceChildren();
+    if (summary) summary.textContent = `${entries.length} change${entries.length === 1 ? '' : 's'} · local only`;
+    entries.slice(0, 5).forEach(entry => {
+      const li = document.createElement('li');
+      const dot = document.createElement('span'); dot.className = 'discord__journal-dot'; dot.dataset.status = entry.status;
+      const main = document.createElement('span'); main.className = 'discord__journal-main';
+      const title = document.createElement('span'); title.className = 'discord__journal-title'; title.textContent = entry.label;
+      const detail = document.createElement('span'); detail.className = 'discord__journal-detail'; detail.textContent = entry.name;
+      const time = document.createElement('time'); time.className = 'discord__journal-time'; time.textContent = fmtTimeAgo(new Date(entry.at).toISOString());
+      main.append(title, detail); li.append(dot, main, time); list.appendChild(li);
+    });
   }
 
   function renderDiscord(d) {
@@ -1167,6 +1225,7 @@
 
   async function loadDiscord() { renderDiscord(await apiGet('/api/discord/presence', { timeout: 6000 })); }
 
+    renderDiscordJournal(d);
   // ─────────── steam ───────────
   function fmtLastPlayed(ts) {
     if (!ts) return null;
