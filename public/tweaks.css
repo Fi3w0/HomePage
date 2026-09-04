@@ -191,6 +191,8 @@ a.recent-track:hover { background:var(--surface-strong); }
 .card--twitch .streamer__main { gap:1px; }
 .streamer__title { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--muted); font:9px var(--f-mono); }
 .workspace--live[data-no-live="true"] .twitch__summary { border-style:dashed; }
+.workspace--live[data-show-offline="true"] .streamers > li { flex:1 1 0; min-height:58px; }
+.workspace--live[data-show-offline="true"] .streamers .streamer { height:100%; }
 .spotify__title, .streamer__name, .steam-game__name, .wish__name, .news__title { font-family:var(--f-body); font-style:normal; }
 .streamer:hover, .steam-game:hover { transform:none; background:var(--surface-strong); }
 .steam-list__footer[hidden] { display:none !important; }
