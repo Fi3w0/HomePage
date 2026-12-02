@@ -22,12 +22,26 @@
         <div class="mc__info">
           <span class="row__title">{d.description}</span>
           <span class="row__sub">{d.version.name} · {d.ping_ms} ms</span>
-          {#if d.players.sample?.length}
-            <span class="chips">
-              {#each d.players.sample as p (p.id)}<span class="chip">{p.name}</span>{/each}
-            </span>
-          {/if}
         </div>
+      </div>
+      <!-- The middle of the card: who is on the server right now. -->
+      <div class="mc__people">
+        <p class="section label">playing now</p>
+        {#if d.players.sample?.length}
+          <ul class="list list--dense mc__list">
+            {#each d.players.sample as p (p.id)}
+              <li class="row">
+                <img class="mc__head" src="https://mc-heads.net/avatar/{encodeURIComponent(p.name)}/32" alt="" loading="lazy" />
+                <span class="row__title">{p.name}</span>
+              </li>
+            {/each}
+            {#if d.players.online > d.players.sample.length}
+              <li class="row"><span class="row__sub">and {d.players.online - d.players.sample.length} more</span></li>
+            {/if}
+          </ul>
+        {:else}
+          <p class="mc__nobody">{d.players.online ? `${d.players.online} online` : "nobody online right now"}</p>
+        {/if}
       </div>
       {#if d.cpu !== undefined || d.ram !== undefined}
         <div class="bars">
