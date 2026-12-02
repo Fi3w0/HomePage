@@ -7,7 +7,7 @@
   },
   "files": {
     "ignoreUnknown": true,
-    "includes": ["**", "!public", "!web/dist", "!**/*.svelte", "!**/*.md"]
+    "includes": ["**", "!public", "!web/dist", "!**/*.svelte", "!**/*.md", "!.claude/settings.local.json"]
   },
   "formatter": {
     "enabled": true,
