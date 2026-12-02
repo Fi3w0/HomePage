@@ -36,7 +36,8 @@
     <button type="button" class="status__link" onclick={onToggleEdit} title="E">
       {editing ? "done editing" : "edit layout"}
     </button>
-    <a class="status__link" href="/settings" title="Ctrl+,">settings</a>
   {/if}
+  <!-- Signed out this leads to sign-in. -->
+  <a class="status__link" href="/settings" title="Ctrl+,">settings</a>
   <span class="status__text">{admin ? "signed in" : "home"}</span>
 </footer>

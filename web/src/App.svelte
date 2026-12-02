@@ -80,12 +80,11 @@
   }
 
   function onKey(e: KeyboardEvent) {
-    if (!app?.admin) return;
     const key = boardKey(e);
     if (key === "settings") {
       e.preventDefault();
       location.assign("/settings");
-    } else if (key === "edit") {
+    } else if (key === "edit" && app?.admin) {
       e.preventDefault();
       setEditing(!editing);
     }

@@ -22,7 +22,7 @@ export function undoKeys(e: KeyboardEvent): "undo" | "redo" | null {
 
 export type BoardKey = "settings" | "edit" | null;
 
-/** Board shortcuts for a signed-in user: Ctrl+, opens settings, E toggles the layout editor. */
+/** Board shortcuts: Ctrl+, opens settings (sign-in first when signed out); E toggles the layout editor when signed in. */
 export function boardKey(e: KeyboardEvent): BoardKey {
   if (isTyping(e) || e.altKey) return null;
   if (mod(e) && e.key === ",") return "settings";
