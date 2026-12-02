@@ -1,0 +1,38 @@
+/* Lumen: bioluminescent. Everything here reads the palette tokens, so a custom
+   theme built on Lumen glows in its own colours. */
+[data-front="lumen"] .card {
+  border-color: color-mix(in srgb, var(--accent) 20%, transparent);
+  box-shadow:
+    0 0 calc(var(--glow) * 30px) color-mix(in srgb, var(--accent) 10%, transparent),
+    inset 0 1px 0 color-mix(in srgb, var(--text) 7%, transparent),
+    0 calc(var(--shadow) * 18px) calc(var(--shadow) * 40px) color-mix(in srgb, var(--crust) 80%, transparent);
+}
+[data-front="lumen"] .card__title {
+  color: var(--accent);
+  text-shadow: 0 0 calc(var(--glow) * 10px) color-mix(in srgb, var(--accent) 55%, transparent);
+}
+[data-front="lumen"] .clock__time,
+[data-front="lumen"] .clock__greeting em {
+  text-shadow: 0 0 calc(var(--glow) * 26px) color-mix(in srgb, var(--accent) 45%, transparent);
+}
+[data-front="lumen"] .clock__greeting em {
+  color: var(--accent);
+}
+[data-front="lumen"] .badge--live,
+[data-front="lumen"] .status__dot {
+  box-shadow: 0 0 calc(var(--glow) * 10px) currentColor;
+}
+/* Plankton: the drifting dots take the accent and cyan instead of white. */
+[data-front="lumen"] .backdrop::after {
+  background-image:
+    radial-gradient(
+      circle at 20% 30%,
+      color-mix(in srgb, var(--accent) 55%, transparent) 0.7px,
+      transparent 1.6px
+    ),
+    radial-gradient(
+      circle at 70% 80%,
+      color-mix(in srgb, var(--cyan) 40%, transparent) 0.9px,
+      transparent 1.8px
+    );
+}

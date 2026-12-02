@@ -1,4 +1,9 @@
-/* Greeting and clock header: greeting left, tabs and time right, a hairline under it. */
+/* Greeting and clock header: greeting left, tabs and time right, a hairline under it.
+   Text sizes are capped by the widget's own height (container units), so a big
+   clock size never spills onto the widget below; a taller widget lets it grow. */
+.widget--clock {
+  container-type: size;
+}
 .clock {
   flex: 1;
   display: flex;
@@ -33,10 +38,12 @@
 }
 .clock__greeting {
   font-family: var(--font-display);
-  font-size: calc(var(--clock-size) * 0.72);
+  font-size: min(calc(var(--clock-size) * 0.72), 38cqh);
   font-weight: var(--weight-title);
-  line-height: 1;
-  letter-spacing: -0.03em;
+  /* Room for descenders (g, y): with overflow hidden, line-height 1 cut them off. */
+  line-height: 1.2;
+  padding-bottom: 0.06em;
+  letter-spacing: -0.02em;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
@@ -60,7 +67,7 @@
 }
 .clock__time {
   font-family: var(--font-mono);
-  font-size: var(--clock-size);
+  font-size: min(var(--clock-size), 62cqh);
   font-weight: 300;
   line-height: 0.95;
   letter-spacing: -0.04em;

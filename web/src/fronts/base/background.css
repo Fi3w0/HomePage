@@ -13,6 +13,37 @@
     linear-gradient(var(--base), var(--crust));
 }
 
+/* Aurora: slow coloured light drawn from the palette, for glass fronts without a wallpaper. */
+[data-bg-style="aurora"] .backdrop {
+  background:
+    radial-gradient(
+      ellipse 60% 45% at 15% 10%,
+      color-mix(in srgb, var(--accent) 38%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      ellipse 55% 40% at 85% 20%,
+      color-mix(in srgb, var(--cyan) 30%, transparent),
+      transparent 70%
+    ),
+    radial-gradient(
+      ellipse 70% 50% at 60% 90%,
+      color-mix(in srgb, var(--rose) 22%, transparent),
+      transparent 70%
+    ),
+    linear-gradient(var(--base), var(--crust));
+  background-size: 140% 140%;
+  animation: aurora calc(60s / max(var(--motion), 0.01)) ease-in-out infinite alternate;
+}
+@keyframes aurora {
+  from {
+    background-position: 0% 0%;
+  }
+  to {
+    background-position: 100% 60%;
+  }
+}
+
 [data-bg-style="wallpaper"] .backdrop {
   background:
     var(--bg-wallpaper) center / cover no-repeat,
@@ -94,7 +125,8 @@
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .backdrop::after {
+  .backdrop::after,
+  [data-bg-style="aurora"] .backdrop {
     animation: none;
   }
 }

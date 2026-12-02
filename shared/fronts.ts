@@ -4,7 +4,7 @@ import type { TokenMap } from "./tokens.ts";
 // layers) plus token values. Built-in fronts live here; custom fronts are stored
 // on the server as sparse token maps on top of a base.
 
-export const FRONT_BASES = ["abyssal", "night", "terminal", "ambient"] as const;
+export const FRONT_BASES = ["abyssal", "night", "lumen", "ambient"] as const;
 export type FrontBase = (typeof FRONT_BASES)[number];
 
 export interface Front {
@@ -136,6 +136,26 @@ export const PALETTES: Record<string, { name: string; colors: Palette }> = {
       shape: "square",
     },
   },
+  lumen: {
+    name: "Lumen",
+    colors: {
+      crust: "#03050b",
+      base: "#060a14",
+      surface0: "#0c1221",
+      surface1: "#131b2f",
+      overlay: "#3a4767",
+      subtext: "#8d9bc2",
+      text: "#e4ebff",
+      accent: "#4ff0d2",
+      cyan: "#6cb6ff",
+      rose: "#ff63c3",
+      warn: "#ffd166",
+      danger: "#ff5674",
+      success: "#5dffa2",
+      "bg.top": "#0a2836",
+      shape: "round",
+    },
+  },
   copper: {
     name: "Copper Night",
     colors: {
@@ -166,8 +186,8 @@ export function paletteTokens(id: string): TokenMap {
 
 // Values every base starts from; each base then changes what makes it itself.
 const COMMON: TokenMap = {
-  "font.ui": '"Geist", "Inter", ui-sans-serif, system-ui, sans-serif',
-  "font.display": '"Geist", "Inter", ui-sans-serif, system-ui, sans-serif',
+  "font.ui": '"Geist Variable", "Geist", "Inter", ui-sans-serif, system-ui, sans-serif',
+  "font.display": '"Geist Variable", "Geist", "Inter", ui-sans-serif, system-ui, sans-serif',
   "font.mono": '"JetBrains Mono", ui-monospace, "SF Mono", Menlo, monospace',
   "text.size": 13,
   "text.scale": 1.25,
@@ -227,38 +247,30 @@ export const BASE_DEFAULTS: Record<FrontBase, TokenMap> = {
   night: {
     ...COMMON,
     ...paletteTokens("copper"),
-    "font.display": '"Fraunces", ui-serif, Georgia, serif',
+    "font.display": '"Fraunces Variable", "Fraunces", ui-serif, Georgia, serif',
     "fx.grain": 0.35,
   },
-  terminal: {
+  // Bioluminescent: ink-blue dark, cards with a faint glowing edge, neon
+  // sea-glass and pink accents, drifting plankton.
+  lumen: {
     ...COMMON,
-    ...paletteTokens("kelp-forest"),
-    shape: "square",
-    "font.ui": MONO,
-    "font.display": MONO,
-    "text.size": 12,
-    "text.scale": 1.1,
-    "weight.title": 700,
-    "tracking.label": 0.04,
-    "case.label": "lower",
-    "clock.size": 40,
-    gap: 6,
-    pad: 10,
-    "page.pad": 20,
-    "radius.card": 0,
-    "radius.control": 0,
-    "card.opacity": 1,
-    hairline: 0.3,
-    shadow: 0,
-    glow: 0,
-    "fx.scanlines": 0.25,
-    motion: 0.3,
-    "grid.row": 40,
+    ...paletteTokens("lumen"),
+    "font.display": '"Geist Variable", "Geist", "Inter", ui-sans-serif, system-ui, sans-serif',
+    "weight.title": 600,
+    "tracking.label": 0.12,
+    "radius.card": 14,
+    "radius.control": 10,
+    "card.opacity": 0.62,
+    "card.blur": 6,
+    hairline: 0.08,
+    shadow: 0.7,
+    glow: 0.9,
+    "fx.snow": 0.45,
   },
   ambient: {
     ...COMMON,
     ...paletteTokens("abyssal-tide"),
-    "font.display": '"Geist", "Inter", ui-sans-serif, system-ui, sans-serif',
+    "font.display": '"Geist Variable", "Geist", "Inter", ui-sans-serif, system-ui, sans-serif',
     "weight.title": 300,
     "case.label": "none",
     "tracking.label": 0.02,
@@ -268,7 +280,8 @@ export const BASE_DEFAULTS: Record<FrontBase, TokenMap> = {
     "card.opacity": 0.35,
     "card.blur": 18,
     hairline: 0.14,
-    "bg.style": "wallpaper",
+    // Aurora until a wallpaper is set; choosing "wallpaper" then shows the image.
+    "bg.style": "aurora",
     "bg.dim": 0.35,
     "bg.blur": 0,
   },
@@ -277,7 +290,7 @@ export const BASE_DEFAULTS: Record<FrontBase, TokenMap> = {
 export const BUILTIN_FRONTS: readonly Front[] = [
   { id: "abyssal", name: "Abyssal", base: "abyssal", tokens: {}, builtin: true },
   { id: "night", name: "Night console", base: "night", tokens: {}, builtin: true },
-  { id: "terminal", name: "Terminal", base: "terminal", tokens: {}, builtin: true },
+  { id: "lumen", name: "Lumen", base: "lumen", tokens: {}, builtin: true },
   { id: "ambient", name: "Ambient glass", base: "ambient", tokens: {}, builtin: true },
 ];
 

@@ -96,7 +96,7 @@ export const TOKENS: readonly TokenDef[] = [
     group: "effects",
     label: "Background",
     kind: "select",
-    choices: ["gradient", "solid", "wallpaper"],
+    choices: ["gradient", "solid", "aurora", "wallpaper"],
   },
   { key: "bg.top", group: "effects", label: "Gradient top", kind: "color" },
   { key: "bg.wallpaper", group: "effects", label: "Wallpaper URL", kind: "text", maxLength: 2000 },

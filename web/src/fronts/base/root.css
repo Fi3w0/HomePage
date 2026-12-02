@@ -1,5 +1,7 @@
-/* Values derived from tokens, plus the reset and type scale. */
-:root {
+/* Values derived from tokens, plus the reset and type scale. Elements that carry
+   their own tokens (front previews in settings) recompute them from those. */
+:root,
+[data-tokens] {
   --space: calc(var(--pad) * var(--density));
   --gap-d: calc(var(--gap) * var(--density));
   --step: calc(var(--space) / 2);

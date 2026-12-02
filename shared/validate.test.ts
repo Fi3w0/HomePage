@@ -44,8 +44,8 @@ describe("tokens", () => {
   });
 
   test("a front's own tokens override its base", () => {
-    expect(resolveFront({ base: "terminal", tokens: { gap: 2 } }).gap).toBe(2);
-    expect(resolveFront({ base: "terminal", tokens: {} }).gap).toBe(BASE_DEFAULTS.terminal.gap);
+    expect(resolveFront({ base: "lumen", tokens: { gap: 2 } }).gap).toBe(2);
+    expect(resolveFront({ base: "lumen", tokens: {} }).gap).toBe(BASE_DEFAULTS.lumen.gap);
   });
 });
 

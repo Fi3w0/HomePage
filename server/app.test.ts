@@ -71,7 +71,7 @@ describe("visitors", () => {
     expect(types).toContain("github");
     expect(types).not.toContain("docker");
     expect(types).not.toContain("discord");
-    expect(state.fronts.map((f) => f.id)).toEqual(["abyssal", "night", "terminal", "ambient"]);
+    expect(state.fronts.map((f) => f.id)).toEqual(["abyssal", "night", "lumen", "ambient"]);
   });
 
   test("get the board re-tiled around the private widgets", async () => {
@@ -213,7 +213,7 @@ describe("admin", () => {
     const visitor = (await (await req(app, "/api/state")).json()) as State;
     expect(visitor.widgets.some((w) => w.id === wid)).toBe(false);
 
-    const front = await json("/api/fronts", "POST", { name: "mine", base: "terminal", tokens: { gap: 3 } });
+    const front = await json("/api/fronts", "POST", { name: "mine", base: "lumen", tokens: { gap: 3 } });
     expect(front.status).toBe(201);
     expect((await json("/api/fronts/abyssal", "PATCH", { name: "x" })).status).toBe(400);
     expect(

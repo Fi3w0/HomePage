@@ -1,8 +1,11 @@
 import "@fontsource/jetbrains-mono/latin-400.css";
 import "@fontsource/jetbrains-mono/latin-700.css";
+// Fronts' fonts: declared here, downloaded only when a front uses them.
+import "@fontsource-variable/fraunces/index.css";
+import "@fontsource-variable/geist/index.css";
 import { mount } from "svelte";
 import App from "./App.svelte";
-import "./fronts/base/index.css";
+import "./fronts/index.css";
 
 // /settings and /login are the settings app, loaded on demand; everything else is the board.
 const target = document.getElementById("app");
