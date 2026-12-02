@@ -23,7 +23,7 @@
 ### Live Widgets
 | Widget | Source | Refresh |
 |--------|--------|---------|
-| **Spotify** | Last.fm (scrobbles) | 30s |
+| **Spotify** | ListenBrainz (listens) | 30s |
 | **Discord** | Discord RPC via bot | 60s |
 | **GitHub** | GraphQL API | 5m |
 | **Twitch** | Twitch API | 90s |
@@ -83,7 +83,7 @@ docker compose up -d
 - `GITHUB_TOKEN` — [GitHub PAT](https://github.com/settings/tokens) (public repos)
 - `STEAM_API_KEY` — [Steam API key](https://steamcommunity.com/dev/apikey)
 - `TWITCH_CLIENT_ID` / `TWITCH_CLIENT_SECRET` — [Twitch dev app](https://dev.twitch.tv/console)
-- `LASTFM_API_KEY` — [Last.fm API](https://www.last.fm/api/account/create)
+- `LISTENBRAINZ_USER`: your [ListenBrainz](https://listenbrainz.org) name (no key needed; connect Spotify there)
 - `DISCORD_BOT_TOKEN` — Discord bot token for presence data
 
 ### Optional
@@ -112,7 +112,7 @@ Each theme sets a full palette of CSS custom properties — accent colors, backg
 │   ├── docker.ts       # Docker socket reader
 │   ├── github.ts       # GitHub GraphQL + REST
 │   ├── mc.ts           # Minecraft server ping
-│   ├── spotify.ts      # Last.fm scrobbles proxy
+│   ├── spotify.ts      # ListenBrainz listens proxy
 │   ├── steam.ts        # Steam API + wishlist
 │   ├── twitch.ts       # Twitch API
 │   ├── discord.ts      # Discord bot proxying

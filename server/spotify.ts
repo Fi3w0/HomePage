@@ -1,5 +1,7 @@
-const LASTFM_API_KEY = process.env.LASTFM_API_KEY ?? "";
-const LASTFM_USER = process.env.LASTFM_USER ?? "Fi3w0";
+// Music comes from ListenBrainz: listens are public, so no key is needed.
+// Last.fm was dropped when its API went Pro-only (error 33, 2026-12).
+const LISTENBRAINZ_USER = process.env.LISTENBRAINZ_USER || process.env.LASTFM_USER || "Fi3w0";
+const LISTENBRAINZ_API = "https://api.listenbrainz.org/1";
 
 export interface NowPlaying {
   is_playing: boolean;
@@ -24,14 +26,6 @@ export interface SpotifyData {
   now: NowPlaying | null;
   recent: RecentTrack[];
   user: string;
-}
-
-// Last.fm returns this same gray placeholder hash instead of an empty string
-// when it has no real artwork for a track, so it must be filtered out explicitly.
-const LASTFM_BLANK_ART_HASH = "2a96cbd8b46e442fc41c2b86b821562f";
-
-function realArt(url: string | undefined): string {
-  return url && !url.includes(LASTFM_BLANK_ART_HASH) ? url : "";
 }
 
 const artCache = new Map<string, string>();
@@ -77,54 +71,68 @@ async function fillMissingArt<T extends { song: string; artist: string; album_ar
   return art ? { ...item, album_art_url: art } : item;
 }
 
+const MBID = /^[0-9a-f-]{36}$/i;
+
+function coverArt(m: any): string {
+  return m?.caa_id && typeof m.caa_release_mbid === "string" && MBID.test(m.caa_release_mbid)
+    ? `https://coverartarchive.org/release/${m.caa_release_mbid}/${m.caa_id}-500.jpg`
+    : "";
+}
+
+function trackUrl(meta: any): string | undefined {
+  const m = meta?.mbid_mapping;
+  const spotify = m?.url_rels?.find((r: any) => typeof r?.url === "string" && r.url.startsWith("https://open.spotify.com/"))?.url;
+  if (spotify) return spotify;
+  const origin = meta?.additional_info?.origin_url;
+  if (typeof origin === "string" && origin.startsWith("https://")) return origin;
+  return typeof m?.recording_mbid === "string" && MBID.test(m.recording_mbid)
+    ? `https://musicbrainz.org/recording/${m.recording_mbid}`
+    : undefined;
+}
+
+async function listens(path: string): Promise<any[]> {
+  const r = await fetch(`${LISTENBRAINZ_API}/user/${encodeURIComponent(LISTENBRAINZ_USER)}/${path}`, {
+    headers: { "User-Agent": "homepage" },
+    signal: AbortSignal.timeout(10_000),
+  });
+  if (!r.ok) throw new Error(`ListenBrainz ${r.status}`);
+  const d = await r.json();
+  return Array.isArray(d?.payload?.listens) ? d.payload.listens : [];
+}
+
 export async function getSpotifyData(): Promise<SpotifyData | null> {
-  if (!LASTFM_API_KEY) return null;
   try {
-    const url = `https://ws.audioscrobbler.com/2.0/?method=user.getrecenttracks&user=${LASTFM_USER}&api_key=${LASTFM_API_KEY}&format=json&limit=10`;
-    const r = await fetch(url);
-    if (!r.ok) throw new Error(`Last.fm ${r.status}`);
-    const d = await r.json();
-    const tracks = d?.recenttracks?.track ?? [];
+    const [playing, history] = await Promise.all([listens("playing-now"), listens("listens?count=8")]);
 
     let now: NowPlaying | null = null;
-    const nowTrack = tracks.find((t: any) => t["@attr"]?.nowplaying === "true");
-    if (nowTrack) {
+    const nowMeta = playing[0]?.track_metadata;
+    if (nowMeta) {
       now = {
         is_playing: true,
-        song: nowTrack.name ?? "",
-        artist: nowTrack.artist?.["#text"] ?? "",
-        album: nowTrack.album?.["#text"] ?? "",
-        album_art_url: realArt(
-          nowTrack.image?.find((i: any) => i["#text"]?.includes("300x300") || i["#text"]?.includes("640x640"))?.["#text"]
-          ?? nowTrack.image?.find((i: any) => i.size === "extralarge")?.["#text"]
-          ?? nowTrack.image?.find((i: any) => i.size === "large")?.["#text"]
-        ),
+        song: nowMeta.track_name ?? "",
+        artist: nowMeta.artist_name ?? "",
+        album: nowMeta.release_name ?? "",
+        album_art_url: coverArt(nowMeta.mbid_mapping),
         progress_ms: 0,
-        duration_ms: 0,
+        duration_ms: Number(nowMeta.additional_info?.duration_ms) || 0,
       };
     }
 
-    const recent: RecentTrack[] = tracks
-      .filter((t: any) => t["@attr"]?.nowplaying !== "true")
-      .slice(0, 8)
-      .map((t: any) => ({
-        song: t.name ?? "",
-        artist: t.artist?.["#text"] ?? "",
-        album: t.album?.["#text"] ?? "",
-        album_art_url: realArt(
-          t.image?.find((i: any) => i["#text"]?.includes("300x300") || i["#text"]?.includes("640x640"))?.["#text"]
-          ?? t.image?.find((i: any) => i.size === "extralarge")?.["#text"]
-        ),
-        played_at: t.date?.uts ? new Date(Number(t.date.uts) * 1000).toISOString() : "",
-        url: t.url || undefined,
-      }));
+    const recent: RecentTrack[] = history.slice(0, 8).map((l: any) => ({
+      song: l.track_metadata?.track_name ?? "",
+      artist: l.track_metadata?.artist_name ?? "",
+      album: l.track_metadata?.release_name ?? "",
+      album_art_url: coverArt(l.track_metadata?.mbid_mapping),
+      played_at: l.listened_at ? new Date(l.listened_at * 1000).toISOString() : "",
+      url: trackUrl(l.track_metadata),
+    }));
 
     if (now) now = await fillMissingArt(now);
     const filledRecent = await Promise.all(recent.map(fillMissingArt));
 
-    return { now, recent: filledRecent, user: LASTFM_USER };
+    return { now, recent: filledRecent, user: LISTENBRAINZ_USER };
   } catch (e) {
-    console.error("Last.fm error:", e);
+    console.error("ListenBrainz error:", e);
     return null;
   }
 }
