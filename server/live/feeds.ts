@@ -1,6 +1,7 @@
 import type { Feed, FeedErrorKind } from "../../shared/api.ts";
 import type { WidgetOptions } from "../../shared/widgets.ts";
 import type { Env } from "../env.ts";
+import { demoProvider } from "../providers/demo.ts";
 import { type Provider, ProviderError } from "../providers/types.ts";
 
 // One entry per distinct (provider, options) pair, shared by every widget and
@@ -98,7 +99,8 @@ export function createFeedHub(env: Env, fetchImpl: typeof fetch = fetch): FeedHu
   };
 
   return {
-    subscribe(provider, options, listener) {
+    subscribe(real, options, listener) {
+      const provider = env.demo ? demoProvider(real) : real;
       const key = `${provider.id}|${stableKey(options)}`;
       let e = entries.get(key);
       if (!e) {

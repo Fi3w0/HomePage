@@ -6,6 +6,8 @@ export interface Env {
   dataDir: string;
   webDir: string;
   adminPasswordHash: string;
+  /** DEMO=1: providers answer with fixture data. Local dev and screenshots only. */
+  demo: boolean;
   /** Extra origins allowed to make writes, besides the request's own host. */
   allowedOrigins: string[];
   dockerSocket: string;
@@ -33,6 +35,7 @@ export function readEnv(src: Source = process.env): Env {
     dataDir: s("DATA_DIR", "data"),
     webDir: s("WEB_DIR", "web/dist"),
     adminPasswordHash: s("HOME_ADMIN_PASSWORD_HASH"),
+    demo: s("DEMO") === "1",
     allowedOrigins: list(src.ALLOWED_ORIGINS),
     dockerSocket: s("DOCKER_SOCKET", "/var/run/docker.sock"),
     github: { token: s("GITHUB_TOKEN"), user: s("GITHUB_USER") },

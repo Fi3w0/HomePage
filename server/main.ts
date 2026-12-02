@@ -24,5 +24,6 @@ const server = Bun.serve({
   idleTimeout: 60,
 });
 
+if (env.demo) console.warn("DEMO=1: every widget shows fixture data, not real feeds");
 if (!env.adminPasswordHash) console.warn("HOME_ADMIN_PASSWORD_HASH is not set: editing is disabled");
 console.log(`homepage listening on http://${server.hostname}:${server.port}`);
