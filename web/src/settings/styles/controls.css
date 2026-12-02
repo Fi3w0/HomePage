@@ -268,3 +268,6 @@
 .s-pill--warn {
   color: var(--warn);
 }
+.s-inline .s-input--number {
+  width: 72px;
+}
