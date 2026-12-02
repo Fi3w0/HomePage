@@ -54,22 +54,4 @@ export async function getJson<T = unknown>(
   return (await res.json()) as T;
 }
 
-export function str(options: WidgetOptions, key: string): string {
-  const v = options[key];
-  return typeof v === "string" ? v.trim() : "";
-}
-
-export function num(options: WidgetOptions, key: string, fallback: number): number {
-  const v = options[key];
-  return typeof v === "number" && Number.isFinite(v) ? v : fallback;
-}
-
-export function bool(options: WidgetOptions, key: string, fallback: boolean): boolean {
-  const v = options[key];
-  return typeof v === "boolean" ? v : fallback;
-}
-
-export function strings(options: WidgetOptions, key: string): string[] {
-  const v = options[key];
-  return Array.isArray(v) ? v.filter((x): x is string => typeof x === "string") : [];
-}
+export { bool, num, str, strings } from "../../shared/options.ts";
