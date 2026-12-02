@@ -88,7 +88,7 @@ One container: Bun, Hono and SQLite on the server, Svelte 5 on the page. `DEMO=1
 <td valign="top">
 
 **Your real new tab**<br>
-A companion extension for Chrome-based browsers and Firefox makes HomePage the new tab, opened or embedded, and fills the search box with history, top sites and the engine's suggestions. [Extension](docs/extension.md)
+A companion extension for Chrome-based browsers and Firefox makes HomePage the new tab, opened or embedded, and fills the search box with history, top sites and the engine's suggestions. [Get it for Firefox](https://github.com/Fi3w0/HomePage/releases/latest/download/homepage-firefox.xpi) · [Chrome](https://github.com/Fi3w0/HomePage/releases/latest/download/homepage-chrome.zip) · [Setup](docs/extension.md)
 
 </td>
 <td valign="top">

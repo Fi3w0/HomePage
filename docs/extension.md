@@ -15,7 +15,14 @@ The search box keeps working without the extension, and visitors who don't have 
 
 ## Install
 
-Build it first:
+**Download.** The newest signed version, ready to install:
+
+- **Firefox:** [homepage-firefox.xpi](https://github.com/Fi3w0/HomePage/releases/latest/download/homepage-firefox.xpi). Open the downloaded file with Firefox (or drag it onto a Firefox window) and confirm.
+- **Chrome and other Chromium browsers:** [homepage-chrome.zip](https://github.com/Fi3w0/HomePage/releases/latest/download/homepage-chrome.zip). Unzip it, then in `chrome://extensions` turn on Developer mode, choose "Load unpacked" and pick the folder.
+
+Every version is on the [releases page](https://github.com/Fi3w0/HomePage/releases).
+
+**From source.** Build it first:
 
 ```sh
 bun extension/build.ts

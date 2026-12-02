@@ -42,7 +42,12 @@ jobs:
         run: |
           version="${GITHUB_REF_NAME#ext-v}"
           cp signed/*.xpi "homepage-firefox-$version.xpi"
+          # Copies without the version give the docs a link that always gets the newest:
+          # releases/latest/download/homepage-firefox.xpi
+          cp signed/*.xpi homepage-firefox.xpi
+          cp "extension/dist/homepage-chrome-$version.zip" homepage-chrome.zip
           gh release create "$GITHUB_REF_NAME" \
             "homepage-firefox-$version.xpi" "extension/dist/homepage-chrome-$version.zip" \
+            homepage-firefox.xpi homepage-chrome.zip \
             --title "Extension $version" \
             --notes "Firefox: open the .xpi in Firefox to install. Chrome and other Chromium browsers: unzip, then Load unpacked in chrome://extensions. Setup: docs/extension.md."
