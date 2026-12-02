@@ -9,7 +9,7 @@
 ![Stack](https://img.shields.io/badge/built%20with-Bun%20%2B%20Svelte%205-9a9a96?style=flat-square)
 [![Stars](https://img.shields.io/github/stars/Fi3w0/HomePage?style=flat-square&logo=github&label=stars&color=ededeb)](https://github.com/Fi3w0/HomePage/stargazers)
 
-[**Setup**](docs/setup.md) · [**Configuration**](docs/configuration.md) · [**Widgets**](docs/widgets.md) · [**Themes**](docs/themes.md) · [**Development**](docs/development.md)
+[**Setup**](docs/setup.md) · [**Configuration**](docs/configuration.md) · [**Widgets**](docs/widgets.md) · [**Themes**](docs/themes.md) · [**Extension**](docs/extension.md) · [**Development**](docs/development.md)
 
 </div>
 
@@ -84,6 +84,20 @@ One container: Bun, Hono and SQLite on the server, Svelte 5 on the page. `DEMO=1
 
 </td>
 </tr>
+<tr>
+<td valign="top">
+
+**Your real new tab**<br>
+A companion extension for Chrome-based browsers and Firefox makes HomePage the new tab, opened or embedded, and fills the search box with history, top sites and the engine's suggestions. [Extension](docs/extension.md)
+
+</td>
+<td valign="top">
+
+**No domain needed**<br>
+It runs on `localhost`, a LAN IP or a public IP as well as behind a domain, and the extension takes any of them.
+
+</td>
+</tr>
 </table>
 
 <details>
@@ -128,6 +142,7 @@ scripts/check          # format, lint, types, tests and both builds
 | [Configuration](docs/configuration.md) | Every environment variable, privacy, allowed origins |
 | [Widgets](docs/widgets.md) | Each widget: what it shows, where the data comes from, its options |
 | [Themes](docs/themes.md) | Fronts, palettes, tokens, background effects, theme files |
+| [Extension](docs/extension.md) | The companion extension: new tab, search suggestions, install and setup |
 | [Development](docs/development.md) | Code layout, adding a widget, providers, tests |
 
 ## Stack
@@ -147,6 +162,7 @@ scripts/check          # format, lint, types, tests and both builds
 │   ├── providers/    one file per data source
 │   └── memory/       Discord and music history
 ├── shared/           widget catalog, theme tokens, tiling (server and web share these)
+├── extension/        companion browser extension: new tab and search suggestions
 ├── web/src/
 │   ├── board/        the dashboard
 │   ├── widgets/      one component per widget

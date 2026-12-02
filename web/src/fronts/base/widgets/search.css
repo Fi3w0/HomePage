@@ -68,6 +68,9 @@
   border-radius: var(--r-control);
 }
 .search__item {
+  display: flex;
+  align-items: baseline;
+  gap: var(--step);
   width: 100%;
   text-align: left;
   background: none;
@@ -81,4 +84,26 @@
 .search__item:hover,
 .search__item[aria-selected="true"] {
   background: var(--raised);
+}
+.search__text {
+  flex: 0 1 auto;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* History and top sites: the address after the title, muted, shortened first. */
+.search__url {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--muted);
+  font-size: var(--fs-xs);
+}
+.search__tag {
+  margin-left: auto;
+  flex: none;
+  color: var(--faint);
 }

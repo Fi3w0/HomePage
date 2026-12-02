@@ -42,11 +42,13 @@ A greeting that follows the time of day, your name, the time and the date. With 
 
 A search box. It sends a query to your search engine, opens anything that looks like an address, and understands short "bangs": `yt cats` or `!yt cats` searches YouTube. `/` or Ctrl+K (Cmd+K on a Mac) focuses it from anywhere on the page.
 
+With the [browser extension](extension.md) installed, the menu also suggests from the search engine, your browser history and your top sites, and arrow keys and Enter pick from it.
+
 | Option | Default | Notes |
 | --- | --- | --- |
 | Search provider | DuckDuckGo | DuckDuckGo, Brave Search, Startpage or Google |
 | Bangs | on | g, yt, gh, w, r, map, npm, so, mdn |
-| Remember searches | off | stored in this browser only |
+| Remember searches | off | stored in this browser only; the extension's "Past searches" turns it on too |
 | Placeholder | `Search or enter an address` | |
 
 ## Quicklinks
