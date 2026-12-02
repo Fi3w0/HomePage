@@ -13,7 +13,7 @@
 </p>
 
 <p align="center">
-  Running behind Traefik at <strong>home.fiwservers.lol</strong>.
+  Running behind Traefik at <strong>home.fiwlabs.dev</strong>.
 </p>
 
 ---

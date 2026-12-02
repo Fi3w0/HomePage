@@ -19,7 +19,7 @@ Out: GitHub sign-in (later, same shape), Discord server roles.
 - Discord docs (docs.discord.com/developers/topics/oauth2): authorize `https://discord.com/oauth2/authorize`, token `https://discord.com/api/oauth2/token` (form-encoded only, client secret by Basic auth or body), `state` recommended, revoke `…/oauth2/token/revoke`. PKCE on the authorize URL isn't documented, so this uses `state` plus the client secret.
 - The session cookie is SameSite=Strict, which a browser leaves off a redirect chain started on discord.com. The callback sends you to `/login`, whose own request sees the session and forwards you, so no Strict cookie has to cross sites.
 - The state cookie is SameSite=Lax (it must come back on the top-level redirect from Discord), path `/api/auth/discord`, 10 minutes.
-- Redirect URIs to register in the Discord app: `https://home.fiwlabs.dev/api/auth/discord/callback`, `https://home.fiwservers.lol/api/auth/discord/callback`, and `http://localhost:3000/api/auth/discord/callback` for dev.
+- Redirect URIs to register in the Discord app: `https://home.fiwlabs.dev/api/auth/discord/callback`, and `http://localhost:3000/api/auth/discord/callback` for dev. home.fiwservers.lol is dropped (the domain expires soon).
 
 ## Result
 
@@ -30,6 +30,6 @@ Out: GitHub sign-in (later, same shape), Discord server roles.
 ## Setup on the homelab (Fiw)
 
 1. discord.com/developers/applications: New Application, then OAuth2. Copy the Client ID and reset/copy the Client Secret.
-2. OAuth2 > Redirects: add `https://home.fiwlabs.dev/api/auth/discord/callback` and `https://home.fiwservers.lol/api/auth/discord/callback` (and `http://localhost:3000/api/auth/discord/callback` for local dev).
+2. OAuth2 > Redirects: add `https://home.fiwlabs.dev/api/auth/discord/callback` (and `http://localhost:3000/api/auth/discord/callback` for local dev).
 3. `.env`: `HOME_DISCORD_CLIENT_ID`, `HOME_DISCORD_CLIENT_SECRET`, `HOME_ADMIN_DISCORD_IDS=<your id>` (Discord: Settings > Advanced > Developer Mode, then right-click yourself > Copy User ID; or sign in once and the refusal shows it).
 4. Optional: clear `HOME_ADMIN_PASSWORD_HASH` to turn the recovery password off.

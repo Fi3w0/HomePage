@@ -3,14 +3,15 @@
 Status: todo
 Updated: 2026-12-02
 
-Goal: multi-stage Dockerfile (Vite build, Bun runtime), compose with the same Traefik routes, `data/` volume for SQLite, a one-time import of the v1 quicklinks and settings, and cutover on the homelab.
+Goal: multi-stage Dockerfile (Vite build, Bun runtime), compose routed at home.fiwlabs.dev only, `data/` volume for SQLite, a one-time import of the v1 quicklinks and settings, and cutover on the homelab.
 Where: `Dockerfile`, `compose.yml`, `README.md`
-Check: container healthy on the homelab, both domains load, login works, Fiw approves.
+Check: container healthy on the homelab, home.fiwlabs.dev loads, Discord sign-in works, Fiw approves.
 Out: anything not needed to ship.
 
 ## Notes
 
-- Deploy, push and merge only when Fiw says so. He sets `HOME_ADMIN_PASSWORD_HASH` and renews the GitHub and Last.fm keys himself.
+- Deploy, push and merge only when Fiw says so. He sets the Discord sign-in values (and optionally `HOME_ADMIN_PASSWORD_HASH`) and renews the GitHub and Last.fm keys himself.
+- home.fiwservers.lol is dropped (Fiw, 2026-12-02: the domain expires soon). `compose.yml` on `v2` routes only home.fiwlabs.dev; compare with the homelab copy's labels before cutover.
 
 ## Result
 

@@ -15,13 +15,9 @@ services:
     labels:
       - traefik.enable=true
       - traefik.docker.network=proxy
-      - traefik.http.routers.homepage.rule=Host(`home.fiwservers.lol`)
+      - traefik.http.routers.homepage.rule=Host(`home.fiwlabs.dev`)
       - traefik.http.routers.homepage.entrypoints=websecure
       - traefik.http.routers.homepage.tls.certresolver=porkbun
-      - traefik.http.routers.homepage-fiwlabs.rule=Host(`home.fiwlabs.dev`)
-      - traefik.http.routers.homepage-fiwlabs.entrypoints=websecure
-      - traefik.http.routers.homepage-fiwlabs.tls.certresolver=porkbun
-      - traefik.http.routers.homepage-fiwlabs.service=homepage
       - traefik.http.services.homepage.loadbalancer.server.port=3000
 
 networks:
