@@ -165,6 +165,7 @@ export const WIDGET_TYPES: readonly WidgetType[] = [
     options: [
       text("user", "ListenBrainz user", "", ENV_FALLBACK, 64),
       number("recent", "Recent tracks", 12, 0, 25),
+      toggle("discordNow", "Now playing from Discord's Spotify status", true),
     ],
   },
   {

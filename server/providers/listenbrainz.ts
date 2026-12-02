@@ -1,6 +1,7 @@
 import type { MusicData, Track } from "../../shared/feeds.ts";
 import { withArt } from "./art.ts";
-import { getJson, num, type Provider, ProviderError, str } from "./types.ts";
+import { discordNowPlaying } from "./now-playing.ts";
+import { bool, getJson, num, type Provider, ProviderError, str } from "./types.ts";
 
 // Now playing and recent listens from ListenBrainz (listenbrainz.org). Listens
 // are public, so reading needs no token. Last.fm was dropped when its API went
@@ -83,7 +84,8 @@ export const listenbrainz: Provider<MusicData> = {
     if (!USER.test(user)) throw new ProviderError("config", "Set a ListenBrainz user");
     const recentCount = num(options, "recent", 12);
     const name = encodeURIComponent(user);
-    const [playing, listens] = await Promise.all([
+    const [live, playing, listens] = await Promise.all([
+      bool(options, "discordNow", true) ? discordNowPlaying(ctx) : Promise.resolve(null),
       getJson<Payload>(ctx, "ListenBrainz", `${API}/user/${name}/playing-now`),
       recentCount
         ? getJson<Payload>(ctx, "ListenBrainz", `${API}/user/${name}/listens?count=${recentCount}`)
@@ -94,7 +96,8 @@ export const listenbrainz: Provider<MusicData> = {
     const memory = ctx.memory?.music(user, Date.now());
     return {
       user,
-      now: now ? await withArt(ctx, toTrack(now)) : null,
+      // Discord first: it is live, while ListenBrainz only knows what a scrobbler told it.
+      now: live ? await withArt(ctx, live) : now ? await withArt(ctx, toTrack(now)) : null,
       recent: await Promise.all(recent.map((t) => withArt(ctx, t))),
       ...(memory ? { memory } : {}),
     };
