@@ -10,6 +10,7 @@ export const ICONS = {
   chevron: "M9 6l6 6-6 6",
   back: "M15 6l-6 6 6 6",
   layout: "M4 4h16v16H4zM4 12h16M12 12v8",
+  look: "M12 3a9 9 0 1 0 0 18c1 0 1.6-.7 1.6-1.6 0-1.1-1-1.5-1-2.5 0-.9.7-1.5 1.6-1.5H16a5 5 0 0 0 5-5c0-4-4-7.4-9-7.4zM7.5 12.5h.01M9.5 8h.01M14.5 8h.01M17 11.5h.01",
 } as const;
 
 export type IconName = keyof typeof ICONS;

@@ -46,6 +46,40 @@ export const PAGES: readonly PageInfo[] = [
     related: ["boards", "widgets", "privacy"],
   },
   {
+    id: "themes",
+    hall: "look",
+    title: "Fronts & themes",
+    description:
+      "Pick a front, start from a preset, save your own themes, and import or export Abyssal theme files.",
+    keywords: "theme front skin palette preset import export abyssal night lumen ambient",
+    related: ["colours", "type-shape", "effects"],
+  },
+  {
+    id: "colours",
+    hall: "look",
+    title: "Colours",
+    description:
+      "Every colour of the current theme, a palette generator, and a contrast check that can fix what's hard to read.",
+    keywords: "color colour palette accent contrast generate hex",
+    related: ["themes", "type-shape"],
+  },
+  {
+    id: "type-shape",
+    hall: "look",
+    title: "Type & shape",
+    description: "Fonts, text sizes, spacing, corners, borders and card surfaces.",
+    keywords: "font size spacing density radius corners border brackets opacity blur shadow glow",
+    related: ["colours", "effects"],
+  },
+  {
+    id: "effects",
+    hall: "look",
+    title: "Effects & layout",
+    description: "Background, wallpaper, marine snow and other effects, motion, and the board grid.",
+    keywords: "background wallpaper aurora snow shafts grain scanlines motion grid columns row width",
+    related: ["type-shape", "layout"],
+  },
+  {
     id: "widgets",
     hall: "widgets",
     title: "All widgets",
@@ -90,6 +124,7 @@ export const PAGES: readonly PageInfo[] = [
 
 export const HALLS: readonly Hall[] = [
   { id: "overview", label: "overview", icon: "overview", pages: ["overview"] },
+  { id: "look", label: "look", icon: "look", pages: ["themes", "colours", "type-shape", "effects"] },
   { id: "boards", label: "boards", icon: "boards", pages: ["boards", "layout"] },
   { id: "widgets", label: "widgets", icon: "widgets", pages: ["widgets", "search-links"] },
   { id: "privacy", label: "privacy", icon: "privacy", pages: ["privacy"] },

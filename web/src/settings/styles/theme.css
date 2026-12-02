@@ -1,0 +1,307 @@
+/* The theme editor: front cards, palettes, the colour picker and contrast rows. */
+.s-fronts {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 12px;
+  padding: 12px 0;
+}
+.s-front {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 8px;
+  border: 1px solid var(--s-hair);
+}
+.s-front--active {
+  border-color: var(--text);
+}
+/* The sample paints itself from the front's own tokens (data-tokens on the button). */
+.s-front__sample {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px;
+  height: 116px;
+  border: 0;
+  cursor: pointer;
+  text-align: left;
+  background:
+    radial-gradient(ellipse 90% 70% at 50% -20%, var(--bg-top), transparent 70%),
+    linear-gradient(var(--base), var(--crust));
+  border-radius: 0;
+  overflow: hidden;
+}
+.s-front__card {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 10px;
+  background: var(--card-bg);
+  border: var(--border-width) solid var(--line);
+  border-radius: min(var(--r-card), 12px);
+  box-shadow: 0 0 calc(var(--glow) * 18px)
+    color-mix(in srgb, var(--accent) calc(var(--glow) * 14%), transparent);
+}
+.s-front__title {
+  font-family: var(--font-display);
+  font-weight: var(--weight-title);
+  font-size: 17px;
+  line-height: 1.1;
+  color: var(--text);
+}
+.s-front__title em {
+  font-style: normal;
+  color: var(--accent);
+}
+.s-front__line {
+  height: 5px;
+  border-radius: var(--r-chip);
+  background: var(--subtext);
+  opacity: 0.5;
+}
+.s-front__line--short {
+  width: 55%;
+  background: var(--cyan);
+}
+.s-front__swatches,
+.s-palette__swatches {
+  display: flex;
+  gap: 3px;
+}
+.s-front__swatches span,
+.s-palette__swatches span {
+  flex: 1;
+  height: 8px;
+}
+.s-front__meta {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+.s-front__name {
+  font-weight: 700;
+}
+.s-front__kind {
+  font-size: 11px;
+  color: var(--faint);
+}
+.s-front__tools {
+  display: flex;
+  gap: 6px;
+  align-items: center;
+}
+.s-front__tools .s-input {
+  width: 100%;
+  min-width: 0;
+}
+
+.s-palettes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  gap: 8px;
+  padding: 12px 0;
+}
+.s-palette {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 8px;
+  font: inherit;
+  font-size: 12px;
+  color: var(--text);
+  text-align: left;
+  background: none;
+  border: 1px solid var(--s-hair);
+  cursor: pointer;
+}
+.s-palette:hover {
+  border-color: var(--text);
+}
+
+.s-colorbox {
+  width: 30px;
+  height: 30px;
+  padding: 2px;
+  background: none;
+  border: 1px solid var(--s-hair-strong);
+  cursor: pointer;
+}
+.s-hidden-file {
+  display: none;
+}
+
+.s-colours {
+  display: grid;
+  grid-template-columns: minmax(200px, 260px) minmax(0, 1fr);
+  gap: 20px;
+  padding: 12px 0;
+}
+.s-colours__list {
+  display: flex;
+  flex-direction: column;
+  gap: 1px;
+}
+.s-colours__item {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 5px 8px;
+  font: inherit;
+  font-size: 12px;
+  text-align: left;
+  color: var(--muted);
+  background: none;
+  border: 0;
+  border-left: 2px solid transparent;
+  cursor: pointer;
+}
+.s-colours__item:hover,
+.s-colours__item[aria-pressed="true"] {
+  color: var(--text);
+  background: var(--s-soft);
+}
+.s-colours__item[aria-pressed="true"] {
+  border-left-color: var(--text);
+}
+.s-colours__swatch {
+  width: 16px;
+  height: 16px;
+  flex-shrink: 0;
+  border: 1px solid var(--s-hair-strong);
+}
+.s-colours__name {
+  flex: 1;
+}
+.s-colours__hex {
+  color: var(--faint);
+}
+.s-colours__editor {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}
+
+/* The sliders sit beside the square when there's room, under it when not. */
+.s-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+}
+.s-picker__square {
+  flex: none;
+}
+.s-picker__square {
+  position: relative;
+  width: 200px;
+  height: 200px;
+  cursor: crosshair;
+  touch-action: none;
+  background:
+    linear-gradient(to top, #000, transparent), linear-gradient(to right, #fff, hsl(var(--hue) 100% 50%));
+  border: 1px solid var(--s-hair-strong);
+}
+.s-picker__square:focus-visible {
+  outline: 1px solid var(--text);
+  outline-offset: 2px;
+}
+.s-picker__knob {
+  position: absolute;
+  width: 14px;
+  height: 14px;
+  transform: translate(-50%, -50%);
+  border: 2px solid #fff;
+  border-radius: 50%;
+  box-shadow: 0 0 0 1px #000;
+  pointer-events: none;
+}
+.s-picker__controls {
+  flex: 1 1 220px;
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  min-width: 0;
+}
+.s-picker__row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.s-picker__name {
+  width: 1em;
+  color: var(--faint);
+}
+.s-picker__num {
+  width: 3em;
+  text-align: right;
+  color: var(--muted);
+}
+.s-picker__slider {
+  flex: 1;
+  min-width: 0;
+  width: 100%;
+  height: 12px;
+  margin: 0;
+  appearance: none;
+  border: 1px solid var(--s-hair-strong);
+  cursor: pointer;
+}
+.s-picker__slider--hue {
+  background: linear-gradient(to right, #f00, #ff0, #0f0, #0ff, #00f, #f0f, #f00);
+}
+.s-picker__slider--sat {
+  background: linear-gradient(to right, hsl(var(--hue) 0% 50%), hsl(var(--hue) 100% 50%));
+}
+.s-picker__slider--val {
+  background: linear-gradient(to right, #000, hsl(var(--hue) 100% 50%));
+}
+.s-picker__slider::-webkit-slider-thumb {
+  appearance: none;
+  width: 6px;
+  height: 16px;
+  background: var(--text);
+  border: 1px solid var(--crust);
+}
+.s-picker__slider::-moz-range-thumb {
+  width: 6px;
+  height: 16px;
+  background: var(--text);
+  border: 1px solid var(--crust);
+  border-radius: 0;
+}
+.s-picker__swatch {
+  width: 30px;
+  height: 30px;
+  flex-shrink: 0;
+  border: 1px solid var(--s-hair-strong);
+}
+.s-picker__hex {
+  width: 120px;
+}
+
+.s-generated {
+  display: flex;
+  gap: 3px;
+  padding: 8px 0 12px;
+}
+.s-generated span {
+  flex: 1;
+  height: 22px;
+  border: 1px solid var(--s-hair);
+}
+.s-contrast {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 26px;
+  font-weight: 700;
+  border: 1px solid var(--s-hair);
+}
+
+.s-board-frame {
+  border: 0;
+  transform-origin: top left;
+  pointer-events: none;
+}

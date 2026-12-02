@@ -9,11 +9,15 @@
   import { HALL_BY_ID, PAGE_BY_ID, parseRoute } from "./pages.ts";
   import Account from "./pages/Account.svelte";
   import Boards from "./pages/Boards.svelte";
+  import Colours from "./pages/Colours.svelte";
+  import Effects from "./pages/Effects.svelte";
   import Identity from "./pages/Identity.svelte";
   import Layout from "./pages/Layout.svelte";
   import Overview from "./pages/Overview.svelte";
   import Privacy from "./pages/Privacy.svelte";
   import SearchLinks from "./pages/SearchLinks.svelte";
+  import Themes from "./pages/Themes.svelte";
+  import TypeShape from "./pages/TypeShape.svelte";
   import WidgetPage from "./pages/WidgetPage.svelte";
   import Widgets from "./pages/Widgets.svelte";
   import Sidebar from "./shell/Sidebar.svelte";
@@ -27,6 +31,10 @@
 
   const PAGES = {
     overview: Overview,
+    themes: Themes,
+    colours: Colours,
+    "type-shape": TypeShape,
+    effects: Effects,
     boards: Boards,
     layout: Layout,
     widgets: Widgets,
