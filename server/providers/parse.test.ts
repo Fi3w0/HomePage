@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import { cpuPercent, shortUptime } from "./docker.ts";
-import { level, summarize } from "./github.ts";
+import { activeRepos, level, mergeCommits, summarize, toCommit } from "./github.ts";
 import { toTrack } from "./listenbrainz.ts";
 import { decode, parseFeed } from "./news.ts";
 import { previewUrl } from "./twitch.ts";
@@ -24,6 +24,51 @@ describe("github", () => {
     expect(summarize(days, now)).toMatchObject({ today: 0, week: 7, streak: 3 });
     days[4] = { date: "2026-12-02", count: 2 };
     expect(summarize(days, now)).toMatchObject({ today: 2, week: 9, streak: 4 });
+  });
+});
+
+describe("github commits", () => {
+  test("repos come newest first, with their default branch", () => {
+    const repos = activeRepos([
+      {
+        repository: { nameWithOwner: "me/old", defaultBranchRef: { name: "main" } },
+        contributions: { nodes: [{ occurredAt: "2026-11-27T08:00:00Z" }] },
+      },
+      {
+        repository: { nameWithOwner: "me/wm", defaultBranchRef: { name: "master" } },
+        contributions: { nodes: [{ occurredAt: "2026-12-02T08:00:00Z" }] },
+      },
+      { repository: { nameWithOwner: "me/empty", defaultBranchRef: null }, contributions: { nodes: [] } },
+      { repository: {} },
+    ]);
+    expect(repos).toEqual([
+      { repo: "me/wm", branch: "master" },
+      { repo: "me/old", branch: "main" },
+      { repo: "me/empty", branch: "main" },
+    ]);
+  });
+
+  test("repos ordered by their newest commit, capped at the limit", () => {
+    const c = (repo: string, at: string) =>
+      toCommit(
+        { sha: `${repo}0000000`, commit: { message: `${repo}\nbody`, author: { date: at } } },
+        { repo: `me/${repo}`, branch: "main" },
+      );
+    const merged = mergeCommits(
+      [
+        [c("a", "2026-12-02T04:00:00Z"), c("a", "2026-12-01T04:00:00Z")],
+        [],
+        [c("b", "2026-12-02T06:00:00Z"), c("b", "2026-12-02T05:00:00Z")],
+      ],
+      3,
+    );
+    expect(merged.map((m) => [m.repo, m.at])).toEqual([
+      ["b", "2026-12-02T06:00:00Z"],
+      ["b", "2026-12-02T05:00:00Z"],
+      ["a", "2026-12-02T04:00:00Z"],
+    ]);
+    expect(merged[0]?.message).toBe("b");
+    expect(merged[0]?.sha).toBe("b000000");
   });
 });
 

@@ -13,6 +13,10 @@ const QUERY = `query($login: String!, $from: DateTime!, $to: DateTime!) {
   user(login: $login) {
     contributionsCollection(from: $from, to: $to) {
       contributionCalendar { weeks { contributionDays { contributionCount date } } }
+      commitContributionsByRepository(maxRepositories: 25) {
+        repository { nameWithOwner defaultBranchRef { name } }
+        contributions(first: 1, orderBy: { field: OCCURRED_AT, direction: DESC }) { nodes { occurredAt } }
+      }
     }
   }
 }`;
@@ -52,10 +56,31 @@ async function rest<T>(ctx: ProviderContext, path: string): Promise<T> {
   });
 }
 
-interface PushEvent {
-  type: string;
-  repo?: { name?: string };
-  payload?: { ref?: string };
+export interface RepoContributions {
+  repository?: { nameWithOwner?: string; defaultBranchRef?: { name?: string } | null };
+  contributions?: { nodes?: { occurredAt?: string }[] };
+}
+
+export interface ActiveRepo {
+  repo: string;
+  branch: string;
+}
+
+/**
+ * Repos with commits in the heatmap window, most recent first. GitHub counts these on
+ * the default branch, pushed or merged, so unlike the events feed it misses nothing
+ * merged through a pull request and has no hours-long delay.
+ */
+export function activeRepos(byRepo: RepoContributions[]): ActiveRepo[] {
+  return byRepo
+    .map((r) => ({
+      repo: r.repository?.nameWithOwner ?? "",
+      branch: r.repository?.defaultBranchRef?.name ?? "main",
+      last: r.contributions?.nodes?.[0]?.occurredAt ?? "",
+    }))
+    .filter((r) => r.repo)
+    .sort((a, b) => b.last.localeCompare(a.last))
+    .map(({ repo, branch }) => ({ repo, branch }));
 }
 
 interface CommitItem {
@@ -64,33 +89,44 @@ interface CommitItem {
   commit?: { message?: string; author?: { date?: string } };
 }
 
-async function recentCommits(ctx: ProviderContext, user: string, limit: number): Promise<GithubCommit[]> {
+export function toCommit(c: CommitItem, { repo, branch }: ActiveRepo): GithubCommit {
+  return {
+    sha: (c.sha ?? "").slice(0, 7),
+    message: (c.commit?.message ?? "").split("\n")[0]?.slice(0, 96) ?? "",
+    repo: repo.split("/")[1] ?? repo,
+    url: c.html_url ?? `https://github.com/${repo}`,
+    branch,
+    at: c.commit?.author?.date,
+  };
+}
+
+/** Up to three commits per repo, repos ordered by their newest commit, `limit` in all. */
+export function mergeCommits(perRepo: GithubCommit[][], limit: number): GithubCommit[] {
+  const newest = (list: GithubCommit[]) => list[0]?.at ?? "";
+  return perRepo
+    .filter((list) => list.length)
+    .sort((a, b) => newest(b).localeCompare(newest(a)))
+    .flat()
+    .slice(0, limit);
+}
+
+async function recentCommits(
+  ctx: ProviderContext,
+  user: string,
+  repos: ActiveRepo[],
+  limit: number,
+): Promise<GithubCommit[]> {
   if (limit === 0) return [];
-  const events = await rest<PushEvent[]>(ctx, `/users/${user}/events?per_page=50`);
-  const commits: GithubCommit[] = [];
-  const seen = new Set<string>();
-  for (const ev of Array.isArray(events) ? events : []) {
-    const repo = ev.repo?.name ?? "";
-    if (ev.type !== "PushEvent" || !repo || seen.has(repo)) continue;
-    seen.add(repo);
-    const branch = (ev.payload?.ref ?? "main").replace("refs/heads/", "");
-    const items = await rest<CommitItem[]>(
-      ctx,
-      `/repos/${repo}/commits?sha=${encodeURIComponent(branch)}&per_page=3&author=${user}`,
-    ).catch(() => []);
-    for (const c of items) {
-      commits.push({
-        sha: (c.sha ?? "").slice(0, 7),
-        message: (c.commit?.message ?? "").split("\n")[0]?.slice(0, 96) ?? "",
-        repo: repo.split("/")[1] ?? repo,
-        url: c.html_url ?? `https://github.com/${repo}`,
-        branch,
-        at: c.commit?.author?.date,
-      });
-      if (commits.length >= limit) return commits;
-    }
-  }
-  return commits;
+  const perRepo = await Promise.all(
+    repos.slice(0, limit).map(async (r) => {
+      const items = await rest<CommitItem[]>(
+        ctx,
+        `/repos/${r.repo}/commits?sha=${encodeURIComponent(r.branch)}&per_page=3&author=${user}`,
+      ).catch(() => []);
+      return (Array.isArray(items) ? items : []).map((c) => toCommit(c, r));
+    }),
+  );
+  return mergeCommits(perRepo, limit);
 }
 
 export const github: Provider<GithubActivity> = {
@@ -104,7 +140,14 @@ export const github: Provider<GithubActivity> = {
     const now = Date.now();
 
     const graph = await getJson<{
-      data?: { user?: { contributionsCollection?: { contributionCalendar?: { weeks?: unknown[] } } } };
+      data?: {
+        user?: {
+          contributionsCollection?: {
+            contributionCalendar?: { weeks?: unknown[] };
+            commitContributionsByRepository?: RepoContributions[];
+          };
+        };
+      };
       errors?: { message: string }[];
     }>(ctx, "GitHub", "https://api.github.com/graphql", {
       method: "POST",
@@ -137,7 +180,10 @@ export const github: Provider<GithubActivity> = {
     const heatmap = sorted.slice(-cells).map((d) => level(d.count));
     while (heatmap.length < cells) heatmap.unshift(0);
 
-    const commits = await recentCommits(ctx, user, num(options, "commits", 6));
+    const repos = activeRepos(
+      graph.data?.user?.contributionsCollection?.commitContributionsByRepository ?? [],
+    );
+    const commits = await recentCommits(ctx, user, repos, num(options, "commits", 6));
     return { user, today, week, streak, heatmap, commits };
   },
 };
