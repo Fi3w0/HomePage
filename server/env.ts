@@ -1,0 +1,50 @@
+// Server configuration from the environment. Secrets are read here and passed
+// to providers; they are never sent to the browser.
+
+export interface Env {
+  port: number;
+  dataDir: string;
+  webDir: string;
+  adminPasswordHash: string;
+  /** Extra origins allowed to make writes, besides the request's own host. */
+  allowedOrigins: string[];
+  dockerSocket: string;
+  github: { token: string; user: string };
+  lastfm: { key: string; user: string };
+  discord: { presenceUrl: string; userId: string };
+  twitch: { clientId: string; clientSecret: string; channels: string[] };
+  steam: { key: string; id: string };
+  minecraft: { host: string; port: number };
+  news: { techFeeds: string[] };
+}
+
+type Source = Record<string, string | undefined>;
+
+const list = (value: string | undefined) =>
+  (value ?? "")
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean);
+
+export function readEnv(src: Source = process.env): Env {
+  const s = (key: string, fallback = "") => src[key]?.trim() || fallback;
+  return {
+    port: Number(s("PORT", "3000")),
+    dataDir: s("DATA_DIR", "data"),
+    webDir: s("WEB_DIR", "web/dist"),
+    adminPasswordHash: s("HOME_ADMIN_PASSWORD_HASH"),
+    allowedOrigins: list(src.ALLOWED_ORIGINS),
+    dockerSocket: s("DOCKER_SOCKET", "/var/run/docker.sock"),
+    github: { token: s("GITHUB_TOKEN"), user: s("GITHUB_USER") },
+    lastfm: { key: s("LASTFM_API_KEY"), user: s("LASTFM_USER") },
+    discord: { presenceUrl: s("DISCORD_PRESENCE_URL"), userId: s("DISCORD_USER_ID") },
+    twitch: {
+      clientId: s("TWITCH_CLIENT_ID"),
+      clientSecret: s("TWITCH_CLIENT_SECRET"),
+      channels: list(src.TWITCH_CHANNELS).map((c) => c.toLowerCase()),
+    },
+    steam: { key: s("STEAM_API_KEY"), id: s("STEAM_ID") },
+    minecraft: { host: s("MC_HOST"), port: Number(s("MC_PORT", "25565")) },
+    news: { techFeeds: list(src.NEWS_TECH_FEEDS) },
+  };
+}

@@ -1,0 +1,28 @@
+import { join } from "node:path";
+import { createApp } from "./app.ts";
+import { createLimiter } from "./auth/ratelimit.ts";
+import { openDb } from "./db/index.ts";
+import { seed } from "./db/seed.ts";
+import { readEnv } from "./env.ts";
+import { createChanges } from "./live/changes.ts";
+import { createFeedHub } from "./live/feeds.ts";
+
+const env = readEnv();
+const db = openDb(join(env.dataDir, "home.db"));
+seed(db);
+
+const hub = createFeedHub(env);
+setInterval(() => void hub.tick(), 2_000);
+
+const app = createApp({ db, env, hub, changes: createChanges(), limiter: createLimiter() });
+
+const server = Bun.serve({
+  port: env.port,
+  hostname: "0.0.0.0",
+  fetch: app.fetch,
+  // Live streams stay open; heartbeats keep them under this.
+  idleTimeout: 60,
+});
+
+if (!env.adminPasswordHash) console.warn("HOME_ADMIN_PASSWORD_HASH is not set: editing is disabled");
+console.log(`homepage listening on http://${server.hostname}:${server.port}`);
