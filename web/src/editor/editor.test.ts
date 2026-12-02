@@ -130,12 +130,19 @@ describe("grid", () => {
   const box = (id: string, x: number, y: number, w: number, h: number) => ({ id, x, y, w, h });
   const find = (boxes: { id: string }[], id: string) => boxes.find((b) => b.id === id);
 
-  test("dropping onto a widget pushes it below", () => {
+  test("dropping onto a widget that fits where this one was swaps them", () => {
     const boxes = [box("a", 0, 0, 6, 2), box("b", 6, 0, 6, 2), box("c", 6, 2, 6, 2)];
     const out = place(boxes, box("a", 6, 0, 6, 2), 12, min);
     expect(find(out, "a")).toEqual(box("a", 6, 0, 6, 2));
-    expect(find(out, "b")).toEqual(box("b", 6, 2, 6, 2));
-    expect(find(out, "c")).toEqual(box("c", 6, 4, 6, 2));
+    expect(find(out, "b")).toEqual(box("b", 0, 0, 6, 2));
+    expect(find(out, "c")).toEqual(box("c", 6, 2, 6, 2));
+  });
+
+  test("dropping onto a bigger widget pushes it below", () => {
+    const boxes = [box("a", 0, 0, 6, 2), box("b", 6, 0, 6, 4)];
+    const out = place(boxes, box("a", 6, 0, 6, 2), 12, min);
+    expect(find(out, "a")).toEqual(box("a", 6, 0, 6, 2));
+    expect(find(out, "b")).toMatchObject({ y: 2 });
   });
 
   test("dragging down past a widget swaps the two", () => {
@@ -150,6 +157,35 @@ describe("grid", () => {
     const out = place(boxes, box("a", 10, 9, 1, 0), 12, min);
     expect(find(out, "a")).toEqual(box("a", 10, 0, 2, 1));
     expect(find(out, "b")).toEqual(box("b", 0, 0, 4, 2));
+  });
+
+  const full = (boxes: { x: number; y: number; w: number; h: number }[], columns: number) => {
+    const cells = new Set<string>();
+    for (const b of boxes)
+      for (let x = b.x; x < b.x + b.w; x++) for (let y = b.y; y < b.y + b.h; y++) cells.add(`${x},${y}`);
+    const height = Math.max(...boxes.map((b) => b.y + b.h));
+    return cells.size === columns * height;
+  };
+
+  test("dragging a card sideways leaves no gap behind", () => {
+    // GitHub, music, discord in a row; minecraft and twitch under them. Drag GitHub onto music.
+    const boxes = [
+      box("gh", 0, 0, 4, 6),
+      box("music", 4, 0, 4, 6),
+      box("discord", 8, 0, 4, 6),
+      box("mc", 0, 6, 6, 4),
+      box("twitch", 6, 6, 6, 4),
+    ];
+    const out = place(boxes, box("gh", 4, 0, 4, 6), 12, min);
+    expect(find(out, "gh")).toMatchObject({ y: 0 });
+    expect(full(out, 12)).toBe(true);
+  });
+
+  test("shrinking a card gives the space to a neighbour instead of undoing it", () => {
+    const boxes = [box("a", 0, 0, 6, 4), box("b", 6, 0, 6, 4)];
+    const out = place(boxes, box("a", 0, 0, 4, 4), 12, min);
+    expect(find(out, "a")).toEqual(box("a", 0, 0, 4, 4));
+    expect(find(out, "b")).toEqual(box("b", 4, 0, 8, 4));
   });
 
   test("new widgets go under everything", () => {

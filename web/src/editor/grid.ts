@@ -27,8 +27,17 @@ export function place(boxes: readonly Box[], target: Box, columns: number, min: 
   const from = boxes.find((b) => b.id === moved.id) ?? moved;
   const placed: Box[] = [moved];
   const others = boxes.filter((b) => b.id !== moved.id).sort((a, b) => a.y - b.y || a.x - b.x);
+  // Dropped onto a widget that fits where this one came from: the two swap.
+  const swap = others.find(
+    (o) =>
+      overlaps(moved, o) &&
+      o.w <= from.w &&
+      o.h <= from.h &&
+      !overlaps(moved, { ...o, x: from.x, y: from.y }) &&
+      others.every((p) => p === o || !overlaps(p, { ...o, x: from.x, y: from.y })),
+  );
   for (const other of others) {
-    const box = { ...other };
+    const box = other === swap ? { ...other, x: from.x, y: from.y } : { ...other };
     // Dragged down onto a widget it used to sit above: that widget swaps up
     // over it when there is room, otherwise compaction would undo the move.
     if (from.y < box.y && overlaps(moved, box)) {
@@ -45,7 +54,75 @@ export function place(boxes: readonly Box[], target: Box, columns: number, min: 
     }
     placed.push(box);
   }
-  return compact(placed);
+  return closeGaps(boxes, placed, columns, moved.id);
+}
+
+const key = (boxes: readonly Box[]) =>
+  boxes
+    .map((b) => `${b.id}:${b.x},${b.y},${b.w},${b.h}`)
+    .sort()
+    .join("|");
+
+const cellsOf = (boxes: readonly Box[]) => {
+  const cells = new Set<string>();
+  for (const b of boxes)
+    for (let x = b.x; x < b.x + b.w; x++) for (let y = b.y; y < b.y + b.h; y++) cells.add(`${x},${y}`);
+  return cells;
+};
+
+/**
+ * Closes the holes a move or resize left: everything moves up, then widgets
+ * widen into cells that were covered before and are empty now, and a shorter
+ * column's last widget grows down to the bottom. Empty space that was there
+ * before stays. `keep` (the widget being moved or resized) never grows by
+ * itself, so shrinking it hands the space to its neighbours.
+ */
+export function closeGaps(
+  before: readonly Box[],
+  after: readonly Box[],
+  columns: number,
+  keep?: string,
+): Box[] {
+  const had = cellsOf(before);
+  let out = compact(after);
+  for (let i = 0; i < 8; i++) {
+    const next = compact(widen(out, columns, had, keep));
+    if (key(next) === key(out)) break;
+    out = next;
+  }
+  return deepen(out, had, keep);
+}
+
+/** Widens widgets into free, previously covered columns beside them, right first, then left. */
+function widen(boxes: readonly Box[], columns: number, had: ReadonlySet<string>, keep?: string): Box[] {
+  const out = boxes.map((b) => ({ ...b }));
+  const free = (self: Box, box: Box) =>
+    out.every((o) => o === self || !overlaps(o, box)) && [...cellsOf([box])].every((c) => had.has(c));
+  for (const b of [...out].sort((a, c) => c.x - a.x)) {
+    if (b.id === keep) continue;
+    while (b.x + b.w < columns && free(b, { ...b, w: b.w + 1 })) b.w++;
+  }
+  for (const b of [...out].sort((a, c) => a.x - c.x)) {
+    if (b.id === keep) continue;
+    while (b.x > 0 && free(b, { ...b, x: b.x - 1, w: b.w + 1 })) {
+      b.x--;
+      b.w++;
+    }
+  }
+  return out;
+}
+
+/** Lets widgets grow down into free, previously covered space under them, as far as the board's bottom. */
+function deepen(boxes: readonly Box[], had: ReadonlySet<string>, keep?: string): Box[] {
+  const out = boxes.map((b) => ({ ...b }));
+  const bottom = out.reduce((m, b) => Math.max(m, b.y + b.h), 0);
+  const free = (self: Box, box: Box) =>
+    out.every((o) => o === self || !overlaps(o, box)) && [...cellsOf([box])].every((c) => had.has(c));
+  for (const b of [...out].sort((a, c) => c.y + c.h - (a.y + a.h))) {
+    if (b.id === keep) continue;
+    while (b.y + b.h < bottom && free(b, { ...b, h: b.h + 1 })) b.h++;
+  }
+  return out;
 }
 
 /** Where a new widget goes: the left edge, under everything else. */
