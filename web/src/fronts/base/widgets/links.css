@@ -1,0 +1,27 @@
+/* Quicklinks: a row of small labelled dots. */
+.links {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--step) var(--space);
+  padding: 0 calc(var(--step) / 2);
+}
+.links__item {
+  display: flex;
+  align-items: center;
+  gap: 0.5em;
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  color: var(--muted);
+  transition: color var(--dur) var(--ease);
+}
+.links__item:hover {
+  color: var(--text);
+}
+.links__dot {
+  width: 0.5em;
+  height: 0.5em;
+  border-radius: 50%;
+  background: var(--link-color);
+}

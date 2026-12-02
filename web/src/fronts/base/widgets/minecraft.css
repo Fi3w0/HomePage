@@ -1,0 +1,39 @@
+/* Minecraft: player count, server info, CPU and RAM bars. */
+.mc {
+  display: flex;
+  gap: var(--space);
+  align-items: center;
+}
+.mc__players {
+  display: flex;
+  flex-direction: column;
+  padding: var(--step) var(--space);
+  background: var(--raised);
+  border: var(--border-width) solid var(--line);
+  border-radius: var(--r-control);
+  flex-shrink: 0;
+}
+.mc__count {
+  font-family: var(--font-display);
+  font-size: var(--fs-2xl);
+  font-weight: var(--weight-title);
+  line-height: 1;
+  color: var(--accent);
+}
+.mc__count small {
+  font-size: var(--fs-lg);
+  color: var(--muted);
+}
+.mc__info {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+}
+.bars {
+  display: grid;
+  grid-template-columns: auto 1fr auto;
+  align-items: center;
+  gap: var(--step);
+  margin-top: auto;
+}

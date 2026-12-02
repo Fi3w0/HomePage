@@ -1,0 +1,43 @@
+/* Small touches for list widgets: Twitch, Steam, wishlist, news, notes. */
+.news__item {
+  align-items: baseline;
+}
+.news__item .row__lead {
+  min-width: 8.5em;
+  max-width: 8.5em;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.news__item .row__title {
+  white-space: normal;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+}
+
+.streamer[data-live="false"] .row__avatar {
+  filter: grayscale(1);
+  opacity: 0.55;
+}
+.streamer[data-live="false"] .row__title {
+  color: var(--muted);
+}
+
+.price {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  flex-shrink: 0;
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+}
+.price__was {
+  font-size: var(--fs-xs);
+  color: var(--faint);
+}
+
+.note__text {
+  white-space: pre-wrap;
+  color: var(--text);
+}

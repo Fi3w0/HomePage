@@ -1,0 +1,71 @@
+/* Now playing: big art beside the track, a small equalizer while live. */
+.music__now {
+  display: flex;
+  gap: var(--space);
+  align-items: center;
+  flex-shrink: 0;
+}
+.music__art {
+  width: 7.5em;
+  aspect-ratio: 1;
+  flex-shrink: 0;
+  object-fit: cover;
+  border-radius: var(--r-control);
+  background: var(--raised);
+}
+.music__now[data-playing="false"] .music__art {
+  opacity: 0.6;
+}
+.music__track {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+.music__song {
+  font-family: var(--font-display);
+  font-size: var(--fs-xl);
+  font-weight: var(--weight-title);
+  line-height: 1.15;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.music__artist {
+  color: var(--muted);
+}
+.eq {
+  display: flex;
+  align-items: flex-end;
+  gap: 2px;
+  height: 0.9em;
+  margin-top: 4px;
+}
+.eq i {
+  width: 3px;
+  height: 100%;
+  background: var(--accent);
+  transform-origin: bottom;
+  animation: eq calc(0.9s / max(var(--motion), 0.01)) ease-in-out infinite alternate;
+}
+.eq i:nth-child(2) {
+  animation-delay: -0.3s;
+}
+.eq i:nth-child(3) {
+  animation-delay: -0.6s;
+}
+.eq i:nth-child(4) {
+  animation-delay: -0.15s;
+}
+.eq i:nth-child(5) {
+  animation-delay: -0.45s;
+}
+@keyframes eq {
+  from {
+    transform: scaleY(0.2);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .eq i {
+    animation: none;
+  }
+}

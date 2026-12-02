@@ -1,0 +1,102 @@
+/* Page frame, the widget grid, board tabs and the status bar. */
+.page {
+  position: relative;
+  min-height: 100vh;
+  max-width: var(--page-width);
+  margin: 0 auto;
+  padding: var(--page-pad);
+  display: flex;
+  flex-direction: column;
+  gap: var(--gap-d);
+}
+
+.page__message,
+.board__empty {
+  color: var(--muted);
+  padding: var(--space);
+}
+.board__empty {
+  grid-column: 1 / -1;
+}
+
+.grid {
+  display: grid;
+  grid-template-columns: repeat(var(--grid-columns), minmax(0, 1fr));
+  grid-auto-rows: var(--grid-row);
+  gap: var(--gap-d);
+}
+
+.widget {
+  position: relative;
+  min-width: 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+}
+
+.widget__unknown {
+  color: var(--muted);
+  border: var(--border-width) dashed var(--line);
+  padding: var(--space);
+  flex: 1;
+}
+
+.board__tabs {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.tabs {
+  display: flex;
+  gap: 2px;
+  padding: 2px;
+  border: var(--border-width) solid var(--line);
+  border-radius: var(--r-chip);
+  background: var(--card-bg);
+}
+
+.tabs__tab {
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  letter-spacing: var(--tracking-label);
+  color: var(--muted);
+  padding: calc(var(--step) / 2) var(--step);
+  border-radius: var(--r-chip);
+  transition:
+    color var(--dur) var(--ease),
+    background var(--dur) var(--ease);
+}
+.tabs__tab:hover {
+  color: var(--text);
+}
+.tabs__tab[aria-current="page"] {
+  color: var(--crust);
+  background: var(--accent);
+}
+
+.status {
+  display: flex;
+  align-items: center;
+  gap: var(--step);
+  padding-top: var(--space);
+  border-top: var(--border-width) solid var(--line);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  letter-spacing: var(--tracking-label);
+  color: var(--faint);
+}
+.status__spacer {
+  flex: 1;
+}
+.status__dot {
+  width: 0.6em;
+  height: 0.6em;
+  border-radius: 50%;
+  background: var(--success);
+}
+.status[data-connection="connecting"] .status__dot {
+  background: var(--warn);
+}
+.status[data-connection="retrying"] .status__dot {
+  background: var(--danger);
+}

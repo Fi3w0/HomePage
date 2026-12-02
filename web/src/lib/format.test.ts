@@ -1,0 +1,31 @@
+import { expect, test } from "bun:test";
+import { ago, clockTime, compactNumber, dayPart, duration, hours, longDate } from "./format.ts";
+
+const MIN = 60_000;
+
+test("ago", () => {
+  const now = 1_000 * 86_400_000;
+  expect([0, 5, 180, 2 * 1440, 21 * 1440, 120 * 1440].map((m) => ago(now - m * MIN, now))).toEqual([
+    "now",
+    "5m",
+    "3h",
+    "2d",
+    "3w",
+    "4mo",
+  ]);
+});
+
+test("duration, numbers and hours", () => {
+  expect([45, 120, 134].map(duration)).toEqual(["45m", "2h", "2h 14m"]);
+  expect([980, 4210, 31_000, 1_300_000].map(compactNumber)).toEqual(["980", "4.2k", "31k", "1.3m"]);
+  expect([0.3, 9.4, 1747.9].map(hours)).toEqual(["0.3h", "9.4h", "1,748h"]);
+});
+
+test("clock and date", () => {
+  const d = new Date(2026, 11, 2, 3, 25, 9);
+  expect(clockTime(d)).toBe("03:25");
+  expect(clockTime(d, { seconds: true })).toBe("03:25:09");
+  expect(clockTime(new Date(2026, 11, 2, 15, 5), { hour12: true })).toBe("3:05 pm");
+  expect(longDate(d)).toBe("wednesday · 2 dec 2026");
+  expect([3, 9, 14, 19, 23].map(dayPart)).toEqual(["night", "morning", "afternoon", "evening", "night"]);
+});

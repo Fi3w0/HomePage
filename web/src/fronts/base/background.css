@@ -1,0 +1,100 @@
+/* The page background: gradient, solid or wallpaper, plus optional effect layers. */
+.backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+  background: var(--base);
+}
+
+[data-bg-style="gradient"] .backdrop {
+  background:
+    radial-gradient(ellipse 80% 55% at 50% -10%, var(--bg-top), transparent 70%),
+    linear-gradient(var(--base), var(--crust));
+}
+
+[data-bg-style="wallpaper"] .backdrop {
+  background:
+    var(--bg-wallpaper) center / cover no-repeat,
+    var(--base);
+  filter: blur(var(--bg-blur));
+  inset: calc(var(--bg-blur) * -2);
+}
+[data-bg-style="wallpaper"] .backdrop::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: var(--crust);
+  opacity: var(--bg-dim);
+}
+
+/* Marine snow: two drifting layers of faint dots. */
+.backdrop::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  opacity: var(--fx-snow);
+  background-image:
+    radial-gradient(
+      circle at 20% 30%,
+      color-mix(in srgb, var(--text) 30%, transparent) 0.6px,
+      transparent 1.4px
+    ),
+    radial-gradient(
+      circle at 70% 80%,
+      color-mix(in srgb, var(--text) 18%, transparent) 0.8px,
+      transparent 1.6px
+    );
+  background-size:
+    140px 140px,
+    230px 230px;
+  animation: snow calc(90s / max(var(--motion), 0.01)) linear infinite;
+}
+
+@keyframes snow {
+  to {
+    background-position:
+      40px 140px,
+      -60px 230px;
+  }
+}
+
+/* Light shafts and scanlines sit on the page, above the backdrop. */
+.page::before,
+.page::after {
+  content: "";
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: -1;
+}
+.page::before {
+  opacity: var(--fx-shafts);
+  background:
+    linear-gradient(
+      105deg,
+      transparent 20%,
+      color-mix(in srgb, var(--text) 4%, transparent) 30%,
+      transparent 40%
+    ),
+    linear-gradient(
+      98deg,
+      transparent 55%,
+      color-mix(in srgb, var(--text) 3%, transparent) 62%,
+      transparent 70%
+    );
+}
+.page::after {
+  opacity: var(--fx-scanlines);
+  background: repeating-linear-gradient(
+    to bottom,
+    transparent 0 2px,
+    color-mix(in srgb, var(--crust) 70%, transparent) 2px 3px
+  );
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .backdrop::after {
+    animation: none;
+  }
+}

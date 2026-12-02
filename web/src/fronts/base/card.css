@@ -1,0 +1,149 @@
+/* The card every data widget sits in: chrome, corner brackets, header, states. */
+.card {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--step);
+  padding: var(--space);
+  background: var(--card-bg);
+  border: var(--border-width) solid var(--line);
+  border-radius: var(--r-card);
+  backdrop-filter: blur(var(--card-blur));
+  box-shadow:
+    0 calc(var(--shadow) * 24px) calc(var(--shadow) * 48px)
+    color-mix(in srgb, var(--crust) calc(var(--shadow) * 100%), transparent),
+    0 0 calc(var(--glow) * 40px) color-mix(in srgb, var(--accent) calc(var(--glow) * 12%), transparent);
+}
+
+/* Corner brackets (Abyssal): top-left and bottom-right L marks. */
+[data-brackets="true"] .card::before,
+[data-brackets="true"] .card::after {
+  content: "";
+  position: absolute;
+  width: var(--bracket-size);
+  height: var(--bracket-size);
+  border: 0 solid var(--text);
+  pointer-events: none;
+}
+[data-brackets="true"] .card::before {
+  top: calc(var(--border-width) * -1);
+  left: calc(var(--border-width) * -1);
+  border-top-width: calc(var(--border-width) + 1px);
+  border-left-width: calc(var(--border-width) + 1px);
+}
+[data-brackets="true"] .card::after {
+  bottom: calc(var(--border-width) * -1);
+  right: calc(var(--border-width) * -1);
+  border-bottom-width: calc(var(--border-width) + 1px);
+  border-right-width: calc(var(--border-width) + 1px);
+}
+
+.card__head {
+  display: flex;
+  align-items: center;
+  gap: var(--step);
+  min-height: calc(var(--fs) * 1.6);
+}
+.card__title {
+  color: var(--text);
+  font-weight: var(--weight-title);
+}
+.card__meta {
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  color: var(--faint);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  min-width: 0;
+}
+.card__badges {
+  margin-left: auto;
+  display: flex;
+  gap: calc(var(--step) / 2);
+  flex-shrink: 0;
+}
+
+.card__body {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  overflow-x: hidden;
+  display: flex;
+  flex-direction: column;
+  gap: var(--step);
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-strong) transparent;
+}
+
+.card__state {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--step) / 2);
+  padding: var(--step) 0;
+  color: var(--muted);
+  font-size: var(--fs-sm);
+}
+.card__state--error .label {
+  color: var(--warn);
+}
+.card__state--loading {
+  gap: var(--step);
+}
+.card__empty,
+.card__foot {
+  color: var(--muted);
+  font-size: var(--fs-sm);
+}
+.card__foot {
+  margin-top: auto;
+  padding-top: var(--step);
+  border-top: var(--border-width) solid var(--line);
+}
+
+.skeleton {
+  display: block;
+  height: 0.9em;
+  border-radius: var(--r-control);
+  background: linear-gradient(90deg, var(--raised), var(--line), var(--raised));
+  background-size: 200% 100%;
+  animation: shimmer calc(1.4s / max(var(--motion), 0.01)) ease-in-out infinite;
+}
+.skeleton:nth-child(2) {
+  width: 80%;
+}
+.skeleton:nth-child(3) {
+  width: 55%;
+}
+@keyframes shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+
+.badge {
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  letter-spacing: var(--tracking-label);
+  line-height: 1;
+  padding: 0.35em 0.6em;
+  border-radius: var(--r-chip);
+  border: var(--border-width) solid var(--line);
+  color: var(--muted);
+  white-space: nowrap;
+}
+.badge[data-state="ok"] {
+  color: var(--success);
+  border-color: color-mix(in srgb, var(--success) 40%, transparent);
+}
+.badge[data-state="live"],
+.badge--live {
+  color: var(--danger);
+  border-color: color-mix(in srgb, var(--danger) 45%, transparent);
+}
+.badge--warn {
+  color: var(--warn);
+  border-color: color-mix(in srgb, var(--warn) 45%, transparent);
+}

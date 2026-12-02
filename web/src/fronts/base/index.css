@@ -1,0 +1,15 @@
+/* The base every front starts from. Only token variables (see shared/tokens.ts)
+   decide colors, fonts and sizes here; fronts add their own layer on top (v2-4). */
+@import "./root.css";
+@import "./background.css";
+@import "./board.css";
+@import "./card.css";
+@import "./parts.css";
+@import "./widgets/clock.css";
+@import "./widgets/search.css";
+@import "./widgets/links.css";
+@import "./widgets/github.css";
+@import "./widgets/music.css";
+@import "./widgets/discord.css";
+@import "./widgets/minecraft.css";
+@import "./widgets/lists.css";

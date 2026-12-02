@@ -4,7 +4,7 @@ import { createWidget } from "./widgets.ts";
 
 // The v1 layout on a 12-column grid: header rows, then the three primary cards,
 // home operations beside live channels, then the game shelf and reading desk.
-const V1_LAYOUT: {
+export const V1_LAYOUT: {
   type: string;
   x: number;
   y: number;
