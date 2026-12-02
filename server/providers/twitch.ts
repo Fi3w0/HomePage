@@ -1,16 +1,5 @@
+import type { Streamer } from "../../shared/feeds.ts";
 import { bool, getJson, type Provider, type ProviderContext, ProviderError, strings } from "./types.ts";
-
-export interface Streamer {
-  login: string;
-  name: string;
-  avatar: string;
-  live: boolean;
-  game?: string;
-  title?: string;
-  viewers?: number;
-  /** Minutes since the stream started. */
-  uptime?: number;
-}
 
 const LOGIN = /^[a-z0-9_]{1,25}$/;
 

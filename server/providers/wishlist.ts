@@ -1,16 +1,6 @@
+import type { WishlistData, WishlistItem } from "../../shared/feeds.ts";
 import { cover, steamApi, steamRequires, storeUrl } from "./steam.ts";
 import { bool, getJson, num, type Provider } from "./types.ts";
-
-export interface WishlistItem {
-  appid: number;
-  name: string;
-  cover: string;
-  url: string;
-  price: string | null;
-  priceOriginal: string | null;
-  discount: number | null;
-  unreleased: boolean;
-}
 
 interface AppDetails {
   name?: string;
@@ -34,7 +24,7 @@ export function toItem(appid: number, d: AppDetails | null): WishlistItem {
   };
 }
 
-export const wishlist: Provider<{ items: WishlistItem[] }> = {
+export const wishlist: Provider<WishlistData> = {
   id: "wishlist",
   ttlMs: 30 * 60_000,
   requires: steamRequires,

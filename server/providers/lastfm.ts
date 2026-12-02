@@ -1,20 +1,5 @@
+import type { MusicData, Track } from "../../shared/feeds.ts";
 import { getJson, num, type Provider, type ProviderContext, ProviderError, str } from "./types.ts";
-
-export interface Track {
-  song: string;
-  artist: string;
-  album: string;
-  art: string;
-  url?: string;
-  /** ISO time it was played; absent for the track playing now. */
-  playedAt?: string;
-}
-
-export interface MusicData {
-  user: string;
-  now: Track | null;
-  recent: Track[];
-}
 
 interface LastfmTrack {
   name?: string;

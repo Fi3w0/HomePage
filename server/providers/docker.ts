@@ -1,22 +1,6 @@
+import type { Container, DockerData } from "../../shared/feeds.ts";
 import type { Env } from "../env.ts";
 import { bool, type Provider, ProviderError, strings } from "./types.ts";
-
-export interface Container {
-  name: string;
-  image: string;
-  up: boolean;
-  uptime: string;
-}
-
-export interface DockerData {
-  running: number;
-  stopped: number;
-  /** Sum of running containers, percent of one core. Absent when stats are off. */
-  cpu?: number;
-  /** Sum of running containers, GiB. */
-  ram?: number;
-  containers: Container[];
-}
 
 interface ApiContainer {
   Id: string;

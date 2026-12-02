@@ -1,3 +1,4 @@
+import type { McStatus } from "../../shared/feeds.ts";
 import type { Env } from "../env.ts";
 import { type ApiStats, cpuPercent, dockerGet } from "./docker.ts";
 import { num, type Provider, ProviderError, str } from "./types.ts";
@@ -57,23 +58,6 @@ function flattenDescription(desc: unknown): string {
 
 // Strip §-style legacy color codes.
 const stripColorCodes = (s: string) => s.replace(/§[0-9a-fk-or]/gi, "");
-
-export interface McOnline {
-  online: true;
-  version: { name: string; protocol: number };
-  players: { online: number; max: number; sample?: { name: string; id: string }[] };
-  description: string;
-  favicon?: string;
-  ping_ms: number;
-  cpu?: number;
-  ram?: number;
-  ram_limit?: number;
-}
-export interface McOffline {
-  online: false;
-  error: string;
-}
-export type McStatus = McOnline | McOffline;
 
 const MAX_REPLY = 512 * 1024;
 

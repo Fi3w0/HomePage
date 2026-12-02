@@ -1,20 +1,6 @@
+import type { SteamGame, SteamRecent } from "../../shared/feeds.ts";
 import type { Env } from "../env.ts";
 import { bool, getJson, num, type Provider, type ProviderContext, ProviderError } from "./types.ts";
-
-export interface SteamGame {
-  appid: number;
-  name: string;
-  hours2w: number | null;
-  hoursTotal: number;
-  lastPlayed: number;
-  cover: string;
-  url: string;
-}
-
-export interface SteamRecent {
-  games: SteamGame[];
-  achievement?: string;
-}
 
 interface OwnedGame {
   appid: number;

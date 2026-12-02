@@ -1,12 +1,5 @@
+import type { NewsData, NewsItem } from "../../shared/feeds.ts";
 import { bool, getJson, num, type Provider, type ProviderContext, ProviderError, strings } from "./types.ts";
-
-export interface NewsItem {
-  title: string;
-  url: string;
-  source: string;
-  /** Publish time, ms since epoch; 0 when the feed did not say. */
-  at: number;
-}
 
 const ENTITIES: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " " };
 
@@ -96,7 +89,7 @@ async function hackerNews(ctx: ProviderContext, n: number): Promise<NewsItem[]> 
   }
 }
 
-export const news: Provider<{ items: NewsItem[] }> = {
+export const news: Provider<NewsData> = {
   id: "news",
   ttlMs: 15 * 60_000,
   requires: () => [],

@@ -1,23 +1,5 @@
+import type { GithubActivity, GithubCommit } from "../../shared/feeds.ts";
 import { getJson, num, type Provider, type ProviderContext, ProviderError, str } from "./types.ts";
-
-export interface GithubCommit {
-  sha: string;
-  message: string;
-  repo: string;
-  url: string;
-  branch: string;
-  at?: string;
-}
-
-export interface GithubActivity {
-  user: string;
-  today: number;
-  week: number;
-  streak: number;
-  /** One level 0-4 per day, oldest first, `weeks * 7` long. */
-  heatmap: number[];
-  commits: GithubCommit[];
-}
 
 interface Day {
   date: string;
