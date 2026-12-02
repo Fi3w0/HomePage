@@ -15,5 +15,5 @@
     "allowImportingTsExtensions": true,
     "isolatedModules": true
   },
-  "include": ["server", "shared", "scripts"]
+  "include": ["server", "shared", "scripts", "extension"]
 }

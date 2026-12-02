@@ -88,7 +88,7 @@ Reads are open. Every write under `/api`, except signing in and out, needs a sig
 scripts/check
 ```
 
-Runs, in order: Biome (format and lint), `tsc`, `svelte-check`, `bun test`, the web build and the server build. It exits with code 2 on the first failure. Run it before every commit.
+Runs, in order: Biome (format and lint), `tsc`, `svelte-check`, `bun test`, the web build, the server build and the extension build. It exits with code 2 on the first failure. Run it before every commit.
 
 Tests are `*.test.ts` files next to the code they test, run with `bun test`. Bun can't load `.svelte` files, so test logic in plain `.ts` modules (`web/src/lib/`, `web/src/editor/`) and keep components thin.
 
@@ -102,4 +102,8 @@ Takes a screenshot with headless Chrome once the page and its images have loaded
 
 ## Icons
 
-`scripts/icons.sh` builds `favicon.ico` and `apple-touch-icon.png` from `web/public/favicon.svg`. It needs `rsvg-convert` and ImageMagick.
+`scripts/icons.sh` builds `favicon.ico`, `apple-touch-icon.png` and the extension's icons from `web/public/favicon.svg`. It needs `rsvg-convert` and ImageMagick.
+
+## Browser extension
+
+`extension/` holds the companion extension: `bun extension/build.ts` writes the Chrome and Firefox builds to `extension/dist/`. [Browser extension](extension.md) covers installing it and how its parts talk to each other.

@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="color-scheme" content="dark" />
+    <title>HomePage extension</title>
+    <link rel="icon" href="icons/icon-32.png" />
+    <link rel="stylesheet" href="page.css" />
+  </head>
+  <body>
+    <main class="panel panel--wide">
+      <p class="bar">homepage · extension</p>
+      <h1>New tab and search</h1>
+      <form id="form">
+        <label class="field">
+          <span class="label">HomePage address</span>
+          <input id="url" type="text" inputmode="url" placeholder="home.example.com, localhost:3000 or 192.168.1.20:3000" required autocomplete="off" spellcheck="false" />
+          <span class="hint">A domain, localhost or an IP address, with the port if it has one.</span>
+        </label>
+
+        <fieldset class="field">
+          <legend class="label">New tab</legend>
+          <label class="choice"><input type="radio" name="mode" value="open" />
+            <span><b>Open the site.</b> The cursor lands in HomePage's search box. The address bar shows your site.</span></label>
+          <label class="choice"><input type="radio" name="mode" value="embed" />
+            <span><b>Embed it.</b> The address bar stays empty and keeps the cursor. Your server must allow this extension: see below.</span></label>
+        </fieldset>
+
+        <fieldset class="field">
+          <legend class="label">Search box suggestions</legend>
+          <label class="choice"><input type="checkbox" name="suggest" />
+            <span><b>Search engine.</b> Sends what you type to the engine set in HomePage's search widget (Google, DuckDuckGo or Brave).</span></label>
+          <label class="choice"><input type="checkbox" name="history" />
+            <span><b>Browser history.</b> Pages you visited that match. Stays in this browser.</span></label>
+          <label class="choice"><input type="checkbox" name="top" />
+            <span><b>Top sites.</b> Your most visited sites, while the box is empty.</span></label>
+          <label class="choice"><input type="checkbox" name="searches" />
+            <span><b>Past searches.</b> What you searched from the box, kept in this browser.</span></label>
+        </fieldset>
+
+        <div class="actions">
+          <button type="submit" class="btn btn--primary">Save</button>
+          <span id="status" class="status" role="status"></span>
+        </div>
+      </form>
+
+      <section id="embed" class="note" hidden>
+        <p class="label">For embed mode</p>
+        <p>Add this line to HomePage's <code>.env</code> and restart it, so the server lets this extension show the board:</p>
+        <pre id="embed-line"></pre>
+      </section>
+    </main>
+    <script src="options.js"></script>
+  </body>
+</html>

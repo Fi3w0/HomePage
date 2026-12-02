@@ -26,6 +26,7 @@ run "svelte-check" bunx svelte-check --workspace web --fail-on-warnings --output
 run test bun test
 run "build web" bunx vite build --config web/vite.config.ts --outDir="${TMPDIR:-/tmp}/homepage-check/web" --logLevel warn
 run "build server" bun build server/main.ts --target=bun --outdir="${TMPDIR:-/tmp}/homepage-check" --minify
+run "build extension" bun extension/build.ts
 
 if [ "$CHECKS" -eq 0 ]; then
     printf 'check: no checks configured\n' >&2
