@@ -1,6 +1,6 @@
 # v2 tiling, settings link, Steam card
 
-Status: done, waiting for Fiw's look review
+Status: done (approved by Fiw)
 Updated: 2026-12-02
 
 Goal: hidden (private, for visitors) and deleted widgets give their space to their neighbours the way a tiling window manager does; a settings link on the board for everyone; the Steam card redone as a hero plus list.

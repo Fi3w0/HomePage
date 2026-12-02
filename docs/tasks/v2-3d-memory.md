@@ -1,6 +1,6 @@
 # v2 memory for Discord and music
 
-Status: done, waiting for Fiw's look review
+Status: done (approved by Fiw)
 Updated: 2026-12-02
 
 Goal: the dashboard remembers. Discord: today's timeline, week totals per game or app (with the change from last week), last seen when offline, and streaks. Music: top artists and tracks for week, month and year, listens today and this week, a listening streak, and a longer scrolling recent list.

@@ -1,6 +1,6 @@
 # v2 settings app and editors
 
-Status: done, waiting for Fiw's review of the look
+Status: done (approved by Fiw)
 Updated: 2026-12-02
 
 Goal: `/settings` app in the Abyssal look (sidebar sections, bracketed glass groups, draft with Save and Undo) covering boards, a drag and resize layout editor on the board itself, per-widget settings generated from each widget's option schema, privacy toggles, search and quicklinks, identity, and login.
