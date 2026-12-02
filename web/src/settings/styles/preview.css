@@ -1,0 +1,97 @@
+/* Board maps and the live widget preview beside the controls. */
+.s-map {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.s-map__grid {
+  display: grid;
+  grid-auto-rows: 7px;
+  gap: 3px;
+  padding: 10px;
+  border: 1px solid var(--s-hair);
+  background: color-mix(in srgb, var(--crust) 60%, transparent);
+}
+.s-map__box {
+  min-width: 0;
+  overflow: hidden;
+  padding: 3px 5px;
+  font-size: 9.5px;
+  line-height: 1.2;
+  color: var(--muted);
+  background: var(--s-soft);
+  border: 1px solid var(--s-hair-strong);
+}
+.s-map__box span {
+  display: block;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.s-map__box:hover {
+  color: var(--text);
+  border-color: var(--text);
+}
+.s-map__box--private {
+  border-style: dashed;
+  background: repeating-linear-gradient(-45deg, var(--s-soft) 0 4px, transparent 4px 8px);
+}
+.s-map__box--current {
+  color: var(--crust);
+  background: var(--text);
+  border-color: var(--text);
+}
+.s-map__grid--small {
+  grid-auto-rows: 4px;
+  gap: 2px;
+}
+.s-map__grid--small .s-map__box {
+  padding: 1px 4px;
+  font-size: 8.5px;
+}
+.s-map__empty {
+  grid-column: 1 / -1;
+  grid-row: span 4;
+  color: var(--faint);
+  font-size: 11px;
+}
+.s-map__caption {
+  font-size: 11px;
+  color: var(--faint);
+}
+
+.s-preview {
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.s-preview__stage {
+  position: relative;
+  overflow: hidden;
+}
+.s-preview__grid {
+  transform-origin: top left;
+  grid-template-rows: 100%;
+  font-size: var(--fs);
+}
+
+.s-tabs {
+  display: flex;
+  gap: 4px;
+}
+.s-tabs__tab {
+  font: inherit;
+  font-size: 12px;
+  color: var(--muted);
+  background: none;
+  border: 1px solid var(--s-hair);
+  padding: 3px 10px;
+  cursor: pointer;
+}
+.s-tabs__tab[aria-selected="true"] {
+  color: var(--crust);
+  background: var(--text);
+  border-color: var(--text);
+}

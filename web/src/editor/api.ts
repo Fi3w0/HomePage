@@ -1,3 +1,4 @@
+import type { ProviderInfo } from "../../../shared/api.ts";
 import type { Request } from "./ops.ts";
 
 // Calls to the edit API. The server answers errors as { error: "<code>" }.
@@ -19,12 +20,12 @@ const MESSAGES: Record<string, string> = {
   id_taken: "it already exists",
   not_found: "it no longer exists",
   wrong_password: "wrong password",
-  too_many_attempts: "too many attempts: wait a few minutes",
+  too_many_attempts: "too many attempts: wait 15 minutes",
   no_admin_password: "editing is off: no admin password is set on the server",
 };
 
 export async function call<T = unknown>(
-  req: Request | { method: "POST"; url: string; body?: unknown },
+  req: Request | { method: "GET"; url: string; body?: undefined },
 ): Promise<T> {
   const res = await fetch(req.url, {
     method: req.method,
@@ -40,6 +41,7 @@ export async function call<T = unknown>(
 export const login = (password: string) =>
   call({ method: "POST", url: "/api/auth/login", body: { password } });
 export const logout = () => call({ method: "POST", url: "/api/auth/logout" });
+export const loadCatalog = () => call<{ providers: ProviderInfo[] }>({ method: "GET", url: "/api/catalog" });
 
 /** A same-site path to go to after signing in, or the fallback. */
 export function safeNext(value: string | null, fallback = "/settings"): string {

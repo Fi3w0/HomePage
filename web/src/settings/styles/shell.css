@@ -1,0 +1,121 @@
+/* Title bar, sidebar column, scrolling main area and the status bar. */
+.s-app {
+  --s-hair: color-mix(in srgb, var(--text) 12%, transparent);
+  --s-hair-strong: color-mix(in srgb, var(--text) 26%, transparent);
+  --s-soft: color-mix(in srgb, var(--text) 6%, transparent);
+  --s-pad: 16px;
+  position: relative;
+  height: 100vh;
+  display: grid;
+  grid-template-rows: 32px minmax(0, 1fr) 30px;
+  font-family: var(--font-mono);
+  font-size: 13px;
+  letter-spacing: 0.01em;
+  color: var(--text);
+}
+.s-app kbd {
+  font: inherit;
+  font-size: 11px;
+  color: var(--faint);
+  border: 1px solid var(--s-hair);
+  padding: 0 4px;
+}
+.s-app code {
+  font: inherit;
+  color: var(--text);
+}
+
+.s-titlebar {
+  display: flex;
+  align-items: center;
+  padding: 0 var(--s-pad);
+  border-bottom: 1px solid var(--s-hair);
+  font-size: 12px;
+  color: var(--muted);
+  background: color-mix(in srgb, var(--crust) 70%, transparent);
+}
+.s-titlebar__spacer {
+  flex: 1;
+}
+.s-titlebar__back {
+  color: var(--muted);
+}
+.s-titlebar__back:hover {
+  color: var(--text);
+}
+
+.s-shell {
+  display: grid;
+  grid-template-columns: 280px minmax(0, 1fr);
+  min-height: 0;
+}
+
+.s-main {
+  overflow-y: auto;
+  min-height: 0;
+}
+.s-main__inner {
+  max-width: 1180px;
+  padding: 32px 44px 48px;
+}
+
+.s-status {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 0 var(--s-pad);
+  border-top: 1px solid var(--s-hair);
+  font-size: 12px;
+  color: var(--muted);
+  background: color-mix(in srgb, var(--crust) 70%, transparent);
+}
+.s-status__spacer {
+  flex: 1;
+}
+.s-status .save {
+  display: inline-flex;
+  gap: 6px;
+  align-items: center;
+}
+.s-status .save__dot {
+  color: var(--faint);
+}
+.s-status .save[data-status="saved"] .save__dot {
+  color: var(--success);
+}
+.s-status .save[data-status="saving"] .save__dot {
+  color: var(--warn);
+}
+.s-status .save[data-status="error"],
+.s-status .save[data-status="error"] .save__dot {
+  color: var(--danger);
+}
+.s-status .save__btn {
+  font: inherit;
+  color: var(--text);
+  background: none;
+  border: 1px solid var(--s-hair-strong);
+  padding: 1px 10px;
+  cursor: pointer;
+}
+.s-status .save__btn:disabled {
+  color: var(--faint);
+  border-color: var(--s-hair);
+  cursor: default;
+}
+
+.s-message {
+  padding: 32px 44px;
+  color: var(--muted);
+}
+
+.s-icon {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: square;
+  stroke-linejoin: miter;
+}

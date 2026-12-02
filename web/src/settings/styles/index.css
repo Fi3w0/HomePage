@@ -1,0 +1,9 @@
+/* The settings app, always in the Abyssal look (Mono theme): near-black, JetBrains
+   Mono, square corners, hairlines and white corner brackets. Colors come from the
+   Abyssal tokens set on <html> by settings/mount.ts. */
+@import "./shell.css";
+@import "./sidebar.css";
+@import "./page.css";
+@import "./controls.css";
+@import "./preview.css";
+@import "./login.css";
