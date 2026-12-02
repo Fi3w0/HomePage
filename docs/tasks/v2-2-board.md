@@ -1,6 +1,6 @@
 # v2 board and widgets
 
-Status: done (awaiting Fiw's look review)
+Status: done (approved by Fiw)
 Updated: 2026-12-02
 
 Goal: Svelte 5 + Vite frontend that renders the active board on a 12-column grid with every v1 widget (clock and greeting, search with bangs, quicklinks, GitHub, music, Discord, Docker, Minecraft, Twitch, Steam recent and wishlist, news) fed by `/api/live`, plus page tabs to switch boards.
