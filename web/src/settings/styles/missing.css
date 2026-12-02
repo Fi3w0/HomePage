@@ -1,0 +1,17 @@
+/* The not-found page: the sign-in panel with a large, faint status code. */
+.s-missing__code {
+  font-size: 64px;
+  font-weight: 700;
+  line-height: 1;
+  letter-spacing: 0.08em;
+  color: var(--s-hair-strong);
+  margin-top: 4px;
+}
+.s-missing__home {
+  align-self: flex-start;
+  margin-top: 8px;
+}
+.s-login__panel code {
+  overflow-wrap: anywhere;
+  color: var(--text);
+}

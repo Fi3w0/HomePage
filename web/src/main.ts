@@ -4,15 +4,18 @@ import "@fontsource/jetbrains-mono/latin-700.css";
 import "@fontsource-variable/fraunces/index.css";
 import "@fontsource-variable/geist/index.css";
 import { mount } from "svelte";
+import { isAppPath } from "../../shared/paths.ts";
 import App from "./App.svelte";
 import "./fronts/index.css";
 
-// /settings and /login are the settings app, loaded on demand; everything else is the board.
+// /settings, /login and the not-found page are in the settings bundle, loaded on
+// demand; everything else is the board. The server marks a 404 on <html>.
 const target = document.getElementById("app");
 const path = location.pathname;
+const notFound = document.documentElement.dataset.status === "404" || !isAppPath(path);
 if (target) {
-  if (path === "/login" || path === "/settings" || path.startsWith("/settings/")) {
-    void import("./settings/mount.ts").then((m) => m.mountSettings(target, path));
+  if (notFound || path === "/login" || path === "/settings" || path.startsWith("/settings/")) {
+    void import("./settings/mount.ts").then((m) => m.mountSettings(target, notFound ? null : path));
   } else {
     mount(App, { target });
   }

@@ -287,7 +287,7 @@ test("the change stream tells signed-in tabs about any change, and only them", a
 
 test("app routes load the web app with an absolute web dir, as in the Docker image", async () => {
   const dir = `${process.env.TMPDIR ?? "/tmp"}/homepage-web-${Date.now()}`;
-  await Bun.write(`${dir}/index.html`, "<!doctype html><title>app</title>");
+  await Bun.write(`${dir}/index.html`, "<!doctype html><html><title>app</title></html>");
   const env = readEnv({ WEB_DIR: dir, DOCKER_SOCKET: "/nonexistent.sock" });
   const db = openDb(":memory:");
   seed(db);
@@ -298,10 +298,18 @@ test("app routes load the web app with an absolute web dir, as in the Docker ima
     changes: createChanges(),
     limiter: createLimiter(),
   });
-  for (const path of ["/", "/settings", "/login", "/b/home"]) {
+  for (const path of ["/", "/settings", "/login", "/b/home", "/settings/look"]) {
     const res = await req(app, path);
     expect(res.status).toBe(200);
-    expect(await res.text()).toContain("<title>app</title>");
+    const html = await res.text();
+    expect(html).toContain("<title>app</title>");
+    expect(html).not.toContain('data-status="404"');
+  }
+  // Unknown pages, missing boards and missing files: the app's 404 page, with a 404 status.
+  for (const path of ["/nope", "/b/missing", "/b/home/extra", "/favicon.png", "/assets/gone.js"]) {
+    const res = await req(app, path);
+    expect(res.status).toBe(404);
+    expect(await res.text()).toContain('<html data-status="404"');
   }
   await Bun.$`rm -rf ${dir}`.quiet();
 });

@@ -15,10 +15,6 @@ const KEY = Symbol("boards");
 export const setBoardNav = (nav: BoardNav) => setContext(KEY, nav);
 export const getBoardNav = () => getContext<BoardNav | undefined>(KEY);
 
-/** The board id in a path like /b/games, or null. */
-export function boardFromPath(path: string): string | null {
-  const m = /^\/b\/([^/]+)\/?$/.exec(path);
-  return m?.[1] ? decodeURIComponent(m[1]) : null;
-}
+export { boardFromPath } from "../../../shared/paths.ts";
 
 export const boardPath = (id: string) => `/b/${encodeURIComponent(id)}`;
