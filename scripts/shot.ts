@@ -91,7 +91,7 @@ try {
   for (let i = 0; i < 50; i++) {
     await sleep(200);
     const ready = await evaluate(
-      "document.querySelector('.grid') !== null && [...document.images].every((i) => i.complete)",
+      "document.querySelector('.grid, .s-group, .s-login__panel') !== null && [...document.images].every((i) => i.complete)",
     );
     if (ready) break;
   }
