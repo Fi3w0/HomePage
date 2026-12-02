@@ -41,5 +41,6 @@ Out: editing (v2-3), fronts other than a neutral base (v2-4).
 ## Notes for later
 
 - Fonts are not bundled: JetBrains Mono and Geist fall back to system fonts unless installed. Ship them with the fronts (v2-4).
-- Card heights come from the stored layout. With few items (5 demo Twitch channels, 8 containers) the Twitch and Docker cards show space at the bottom; the real homelab lists are longer.
+- Live now (Fiw, 2026-12-02): live channels are preview tiles (Twitch's thumbnail, refreshed every 5 minutes), offline channels compact rows; the card is 8 rows instead of 11 and the news cards moved up under it.
+- Card heights come from the stored layout. With 8 demo containers the Docker card shows space at the bottom; the real homelab list is longer.
 - Minecraft keeps its CPU and RAM bars at the bottom of the card, which leaves a gap in the middle at 4 rows. Revisit with the fronts.
