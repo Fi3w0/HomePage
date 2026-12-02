@@ -1,7 +1,7 @@
 services:
   homepage:
     build: .
-    image: homepage:0.1
+    image: homepage:2.0
     container_name: homepage
     restart: unless-stopped
     env_file:
