@@ -1,6 +1,6 @@
 import { describe, expect, test } from "bun:test";
 import type { Widget } from "../../../shared/api.ts";
-import { safeNext } from "../editor/api.ts";
+import { safeNext } from "../../../shared/paths.ts";
 import { moveBoardOps } from "./edits.ts";
 import { HALLS, PAGE_BY_ID, PAGES, parseRoute } from "./pages.ts";
 import { buildIndex, search } from "./search.ts";

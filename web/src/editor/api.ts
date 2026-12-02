@@ -12,7 +12,7 @@ export class ApiError extends Error {
   }
 }
 
-const MESSAGES: Record<string, string> = {
+export const MESSAGES: Record<string, string> = {
   login_required: "signed out: sign in again",
   bad_origin: "request refused (origin)",
   too_large: "too large to save",
@@ -21,7 +21,11 @@ const MESSAGES: Record<string, string> = {
   not_found: "it no longer exists",
   wrong_password: "wrong password",
   too_many_attempts: "too many attempts: wait 15 minutes",
-  no_admin_password: "editing is off: no admin password is set on the server",
+  no_admin_password: "password sign-in is off on this server",
+  discord_denied: "Discord sign-in was cancelled",
+  bad_state: "that sign-in link expired or was tampered with: try again",
+  discord_failed: "Discord didn't answer properly: try again",
+  not_allowed: "this Discord account isn't an admin here",
 };
 
 export async function call<T = unknown>(
@@ -42,8 +46,3 @@ export const login = (password: string) =>
   call({ method: "POST", url: "/api/auth/login", body: { password } });
 export const logout = () => call({ method: "POST", url: "/api/auth/logout" });
 export const loadCatalog = () => call<{ providers: ProviderInfo[] }>({ method: "GET", url: "/api/catalog" });
-
-/** A same-site path to go to after signing in, or the fallback. */
-export function safeNext(value: string | null, fallback = "/settings"): string {
-  return value && /^\/(?![/\\])/.test(value) ? value : fallback;
-}

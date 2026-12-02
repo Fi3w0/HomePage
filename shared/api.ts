@@ -32,8 +32,10 @@ export interface Settings {
 
 export interface State {
   admin: boolean;
-  /** False when no admin password is configured: editing is off for everyone. */
+  /** False when no way to sign in is configured: editing is off for everyone. */
   editable: boolean;
+  /** Which sign-in methods the server has turned on. */
+  login: { discord: boolean; password: boolean };
   settings: Settings;
   boards: Board[];
   widgets: Widget[];

@@ -11,6 +11,8 @@ export interface Deps {
   hub: FeedHub;
   changes: Changes;
   limiter: Limiter;
+  /** For calls to Discord during sign-in; tests pass a fake. */
+  fetch?: typeof fetch;
 }
 
 /** The request body as a plain object, or null when it isn't one. */

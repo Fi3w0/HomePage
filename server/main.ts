@@ -1,5 +1,6 @@
 import { join } from "node:path";
 import { createApp } from "./app.ts";
+import { discordReady } from "./auth/discord.ts";
 import { createLimiter } from "./auth/ratelimit.ts";
 import { openDb } from "./db/index.ts";
 import { seed } from "./db/seed.ts";
@@ -25,5 +26,6 @@ const server = Bun.serve({
 });
 
 if (env.demo) console.warn("DEMO=1: every widget shows fixture data, not real feeds");
-if (!env.adminPasswordHash) console.warn("HOME_ADMIN_PASSWORD_HASH is not set: editing is disabled");
+if (!discordReady(env.discordLogin) && !env.adminPasswordHash)
+  console.warn("no sign-in configured (Discord login or HOME_ADMIN_PASSWORD_HASH): editing is disabled");
 console.log(`homepage listening on http://${server.hostname}:${server.port}`);

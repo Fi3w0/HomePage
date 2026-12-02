@@ -42,11 +42,36 @@
 .s-login__panel .s-input {
   width: 100%;
 }
-.s-login__panel .s-inline {
-  justify-content: flex-start;
-  margin-top: 4px;
-}
 .s-login__error {
   color: var(--danger);
   font-size: 12px;
+}
+.s-login__discord {
+  justify-content: center;
+  height: 36px;
+}
+.s-login__form {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--s-hair);
+}
+.s-login__form .s-btn {
+  align-self: flex-start;
+}
+.s-login__alt {
+  align-self: flex-start;
+  font: inherit;
+  font-size: 12px;
+  color: var(--faint);
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.s-login__alt:hover {
+  color: var(--text);
 }

@@ -4,6 +4,7 @@ import { secureHeaders } from "hono/secure-headers";
 import { isAdmin, sameOrigin } from "./auth/guard.ts";
 import { authRoutes } from "./routes/auth.ts";
 import type { Deps } from "./routes/deps.ts";
+import { discordRoutes } from "./routes/discord.ts";
 import { editRoutes } from "./routes/edit.ts";
 import { liveRoutes } from "./routes/live.ts";
 import { stateRoutes } from "./routes/state.ts";
@@ -48,6 +49,7 @@ export function createApp(deps: Deps): Hono {
   stateRoutes(app, deps);
   liveRoutes(app, deps);
   authRoutes(app, deps);
+  discordRoutes(app, deps);
   editRoutes(app, deps);
   app.all("/api/*", (c) => c.json({ error: "not_found" }, 404));
   staticRoutes(app, deps);

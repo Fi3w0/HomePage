@@ -81,8 +81,9 @@ export const PAGES: readonly PageInfo[] = [
     id: "account",
     hall: "you",
     title: "Account",
-    description: "Signing in and out. The password lives in the server's environment.",
-    keywords: "login logout sign password session",
+    description:
+      "Signing in and out: Discord, and the recovery password. Both are set in the server's environment.",
+    keywords: "login logout sign password session discord oauth",
     related: ["privacy"],
   },
 ];

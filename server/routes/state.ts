@@ -2,6 +2,7 @@ import type { Hono } from "hono";
 import type { ProviderInfo, State, Widget } from "../../shared/api.ts";
 import { TOKENS } from "../../shared/tokens.ts";
 import { WIDGET_TYPES } from "../../shared/widgets.ts";
+import { discordReady } from "../auth/discord.ts";
 import { isAdmin } from "../auth/guard.ts";
 import { listBoards } from "../db/boards.ts";
 import { listFronts } from "../db/fronts.ts";
@@ -21,7 +22,8 @@ export function stateRoutes(app: Hono, { db, env }: Deps) {
     const admin = isAdmin(c, db);
     const state: State = {
       admin,
-      editable: !!env.adminPasswordHash,
+      editable: discordReady(env.discordLogin) || !!env.adminPasswordHash,
+      login: { discord: discordReady(env.discordLogin), password: !!env.adminPasswordHash },
       settings: getSettings(db),
       boards: listBoards(db),
       widgets: visible(listWidgets(db), admin),

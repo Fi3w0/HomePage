@@ -5,7 +5,10 @@ export interface Env {
   port: number;
   dataDir: string;
   webDir: string;
+  /** Recovery login; password sign-in is off while empty. */
   adminPasswordHash: string;
+  /** Sign in with Discord: on when client id, secret and at least one admin id are set. */
+  discordLogin: { clientId: string; clientSecret: string; adminIds: string[]; base: string };
   /** DEMO=1: providers answer with fixture data. Local dev and screenshots only. */
   demo: boolean;
   /** Extra origins allowed to make writes, besides the request's own host. */
@@ -35,6 +38,13 @@ export function readEnv(src: Source = process.env): Env {
     dataDir: s("DATA_DIR", "data"),
     webDir: s("WEB_DIR", "web/dist"),
     adminPasswordHash: s("HOME_ADMIN_PASSWORD_HASH"),
+    discordLogin: {
+      clientId: s("HOME_DISCORD_CLIENT_ID"),
+      clientSecret: s("HOME_DISCORD_CLIENT_SECRET"),
+      adminIds: list(src.HOME_ADMIN_DISCORD_IDS),
+      // Tests point this at a fake Discord; it stays discord.com otherwise.
+      base: s("HOME_DISCORD_BASE", "https://discord.com").replace(/\/+$/, ""),
+    },
     demo: s("DEMO") === "1",
     allowedOrigins: list(src.ALLOWED_ORIGINS),
     dockerSocket: s("DOCKER_SOCKET", "/var/run/docker.sock"),
