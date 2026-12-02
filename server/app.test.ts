@@ -260,3 +260,27 @@ test("live stream sends feeds for visible widgets only", async () => {
   expect(text).not.toContain(docker ?? "x");
   expect((await req(app, "/api/live?board=missing")).status).toBe(404);
 });
+
+test("the change stream tells signed-in tabs about any change, and only them", async () => {
+  const { app } = setup();
+  expect((await req(app, "/api/changes")).status).toBe(401);
+  const cookie = await login(app);
+  const res = await req(app, "/api/changes", { cookie });
+  expect(res.headers.get("content-type")).toContain("text/event-stream");
+  const reader = res.body?.getReader();
+  if (!reader) throw new Error("no body");
+  const read = async (until: string) => {
+    let text = "";
+    const deadline = Date.now() + 2000;
+    while (!text.includes(until) && Date.now() < deadline) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      text += new TextDecoder().decode(value);
+    }
+    return text;
+  };
+  expect(await read("event: ready")).toContain("event: ready");
+  await req(app, "/api/settings", { method: "PATCH", body: JSON.stringify({ title: "start" }), cookie });
+  expect(await read("event: changed")).toContain("event: changed");
+  await reader.cancel();
+});

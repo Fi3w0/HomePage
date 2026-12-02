@@ -141,13 +141,23 @@
       route = parseRoute(location.pathname);
       scrollToHash(location.hash);
     };
-    // Coming back to the tab picks up changes made elsewhere, unless a save is under way.
+    // Changes made elsewhere (another tab, the board's layout editor) arrive on
+    // a change stream; reload once things settle, never in the middle of a save.
+    let soon: ReturnType<typeof setTimeout> | undefined;
+    const later = () => {
+      clearTimeout(soon);
+      soon = setTimeout(() => (session.status === "saving" ? later() : void reload()), 400);
+    };
+    const changes = new EventSource("/api/changes");
+    changes.addEventListener("changed", later);
     const onVisible = () => {
-      if (document.visibilityState === "visible" && session.status !== "saving") void reload();
+      if (document.visibilityState === "visible") later();
     };
     addEventListener("popstate", onPop);
     document.addEventListener("visibilitychange", onVisible);
     return () => {
+      changes.close();
+      clearTimeout(soon);
       removeEventListener("popstate", onPop);
       document.removeEventListener("visibilitychange", onVisible);
     };

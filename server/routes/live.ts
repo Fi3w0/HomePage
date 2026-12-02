@@ -71,4 +71,32 @@ export function liveRoutes(app: Hono, { db, hub, changes }: Deps) {
       open--;
     });
   });
+
+  /**
+   * GET /api/changes: a "changed" event whenever boards, widgets, fronts or
+   * settings change, for any board. Open settings tabs use it to stay current.
+   * Signed-in only; it says nothing but "something changed".
+   */
+  app.get("/api/changes", (c) => {
+    if (!isAdmin(c, db)) return c.json({ error: "login_required" }, 401);
+    if (open >= MAX_STREAMS) return c.json({ error: "busy" }, 503);
+    c.header("X-Accel-Buffering", "no");
+    return streamSSE(c, async (stream) => {
+      open++;
+      await stream.writeSSE({ event: "ready", data: "" });
+      let done = false;
+      const off = changes.on(() => {
+        if (!done) void stream.writeSSE({ event: "changed", data: "{}" }).catch(() => {});
+      });
+      const beat = setInterval(
+        () => void stream.writeSSE({ event: "ping", data: "" }).catch(() => {}),
+        HEARTBEAT_MS,
+      );
+      await new Promise<void>((resolve) => stream.onAbort(resolve));
+      done = true;
+      off();
+      clearInterval(beat);
+      open--;
+    });
+  });
 }
