@@ -14,7 +14,7 @@
     {#if !d.items.length}
       <p class="card__empty">No stories right now.</p>
     {:else}
-      <ul class="list">
+      <ul class="list list--fit">
         {#each d.items as item (item.url + item.title)}
           <li class="row news__item">
             <span class="row__lead label">{item.source}</span>

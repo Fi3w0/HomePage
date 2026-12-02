@@ -1,6 +1,6 @@
 <script lang="ts">
   import type { Widget } from "../../../../shared/api.ts";
-  import { compact, fill } from "../../lib/layout.ts";
+  import { arrange } from "../../lib/layout.ts";
   import { labelOf } from "../edits.ts";
   import { widgetPath } from "../pages.ts";
 
@@ -22,7 +22,7 @@
     small?: boolean;
   } = $props();
 
-  const shown = $derived(visitor ? compact(fill(widgets.filter((w) => !w.private), columns)) : widgets);
+  const shown = $derived(visitor ? arrange(widgets.filter((w) => !w.private), columns) : widgets);
 </script>
 
 <figure class="s-map" aria-label={label}>

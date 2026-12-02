@@ -15,7 +15,7 @@
     {#if !d.items.length}
       <p class="card__empty">Nothing on the wishlist matches.</p>
     {:else}
-      <ul class="list">
+      <ul class="list list--fit">
         {#each d.items as item (item.appid)}
           <li class="row">
             <img class="row__cover" src={item.cover} alt="" />

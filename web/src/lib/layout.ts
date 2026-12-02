@@ -39,3 +39,22 @@ export function fill<T extends Box>(widgets: readonly T[], columns: number): T[]
   }
   return out;
 }
+
+/**
+ * Lets widgets grow down into empty space beneath them, as far as the bottom
+ * of the board, so a shorter column doesn't leave a hole under its last card
+ * (for example when a private widget above it is hidden).
+ */
+export function stretch<T extends Box>(widgets: readonly T[]): T[] {
+  const out = widgets.map((w) => ({ ...w }));
+  const bottom = out.reduce((max, w) => Math.max(max, w.y + w.h), 0);
+  const free = (self: T, box: Box) => out.every((o) => o === self || !overlaps(o, box));
+  for (const w of [...out].sort((a, b) => b.y + b.h - (a.y + a.h))) {
+    while (w.y + w.h < bottom && free(w, { ...w, h: w.h + 1 })) w.h++;
+  }
+  return out;
+}
+
+/** The board as shown: holes from hidden widgets closed sideways, then upward, then from below. */
+export const arrange = <T extends Box>(widgets: readonly T[], columns: number): T[] =>
+  stretch(compact(fill(widgets, columns)));

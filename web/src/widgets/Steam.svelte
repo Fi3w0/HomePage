@@ -14,7 +14,7 @@
     {#if !d.games.length}
       <p class="card__empty">Nothing played recently.</p>
     {:else}
-      <ul class="list">
+      <ul class="list list--fit">
         {#each d.games as g (g.appid)}
           <li class="row">
             <img class="row__cover" src={g.cover} alt="" />

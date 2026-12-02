@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { compact, fill } from "./layout.ts";
+import { arrange, compact, fill } from "./layout.ts";
 
 const box = (id: string, x: number, y: number, w: number, h: number) => ({ id, x, y, w, h });
 
@@ -56,4 +56,29 @@ test("v1 board as a visitor: music widens, steam rises, nothing jumps to full wi
   expect(by("music")).toMatchObject({ x: 4, w: 8 });
   expect(by("steam")).toMatchObject({ x: 0, y: 14, w: 6 });
   for (const w of out.filter((w) => w.type === "news")) expect(w.w).toBe(6);
+});
+
+test("a shorter column's last widget stretches to the bottom", () => {
+  // Docker hidden: the left column ends early; wishlist grows to meet games.
+  const out = arrange(
+    // The seeded board with docker (0, 14, 6×7) left out, as a visitor gets it.
+    [
+      box("head", 0, 0, 12, 10),
+      box("mc", 0, 10, 6, 4),
+      box("twitch", 6, 10, 6, 8),
+      box("tech", 6, 18, 6, 6),
+      box("steam", 0, 21, 6, 5),
+      box("games", 6, 24, 6, 7),
+      box("wish", 0, 26, 6, 5),
+    ],
+    12,
+  );
+  expect(out.find((w) => w.id === "steam")).toEqual(box("steam", 0, 14, 6, 5));
+  expect(out.find((w) => w.id === "wish")).toEqual(box("wish", 0, 19, 6, 12));
+  expect(out.find((w) => w.id === "games")).toEqual(box("games", 6, 24, 6, 7));
+});
+
+test("level columns are left alone", () => {
+  const layout = [box("a", 0, 0, 6, 4), box("b", 6, 0, 6, 2), box("c", 6, 2, 6, 2)];
+  expect(arrange(layout, 12)).toEqual(layout);
 });
