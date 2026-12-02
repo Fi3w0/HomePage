@@ -1,0 +1,72 @@
+/* Steam game shelf: a banner for the most played game, then compact rows. */
+/* The banner and the rows share a tall card; the banner stops growing at a point. */
+.shelf-hero {
+  position: relative;
+  flex: 1 1 0;
+  display: block;
+  min-height: calc(var(--fs) * 7.5);
+  max-height: calc(var(--fs) * 16);
+  overflow: hidden;
+  border-radius: var(--r-control);
+  border: var(--border-width) solid var(--line);
+}
+.shelf-hero__art {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  transition: transform calc(var(--dur) * 3) var(--ease);
+}
+.shelf-hero:hover .shelf-hero__art {
+  transform: scale(1.03);
+}
+/* Shade from the bottom so the text reads on any art. */
+.shelf-hero__text {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  gap: calc(var(--step) / 2);
+  padding: var(--step) var(--space);
+  background: linear-gradient(transparent 25%, color-mix(in srgb, var(--crust) 88%, transparent));
+}
+.shelf-hero__name {
+  font-family: var(--font-display);
+  font-size: var(--fs-lg);
+  font-weight: var(--weight-title);
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.shelf-hero__stats {
+  display: flex;
+  gap: calc(var(--space) * 1.5);
+}
+.shelf-hero__stat {
+  display: flex;
+  align-items: baseline;
+  gap: calc(var(--step) / 2);
+}
+.shelf-hero__stat b {
+  font-family: var(--font-mono);
+  font-size: var(--fs);
+  color: var(--text);
+}
+
+.shelf__num {
+  flex-shrink: 0;
+  min-width: 4.5em;
+  text-align: right;
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  color: var(--text);
+}
+.shelf__num[data-dim="true"] {
+  color: var(--muted);
+}
+.shelf__num--total {
+  color: var(--faint);
+}
