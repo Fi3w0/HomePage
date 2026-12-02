@@ -165,7 +165,12 @@ export const WIDGET_TYPES: readonly WidgetType[] = [
     options: [
       text("user", "ListenBrainz user", "", ENV_FALLBACK, 64),
       number("recent", "Recent tracks", 12, 0, 25),
-      toggle("discordNow", "Now playing from Discord's Spotify status", true),
+      toggle(
+        "discordNow",
+        "Now playing from Discord",
+        true,
+        "Live, from the Spotify status Discord shows (link Spotify in Discord's Connections). Falls back to ListenBrainz, whose Spotify import can run an hour behind.",
+      ),
     ],
   },
   {
@@ -222,7 +227,12 @@ export const WIDGET_TYPES: readonly WidgetType[] = [
     options: [
       number("count", "Games", 10, 1, 25),
       toggle("achievement", "Last achievement", true),
-      toggle("hideAdult", "Hide adult-only games", true),
+      toggle(
+        "hideAdult",
+        "Hide adult-only games",
+        true,
+        "Skips games the Steam store marks as adult-only; the next game takes their place.",
+      ),
     ],
   },
   {
