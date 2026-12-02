@@ -73,6 +73,26 @@ List both, comma-separated, if you use both browsers. The options page shows the
 
 Links, searches and "Sign in with Discord" open in the whole tab, since most sites (Discord included) refuse to load inside a frame. After signing in, new tabs show the board signed in.
 
+## Other devices
+
+| Device | Open the site | Embed it |
+| --- | --- | --- |
+| Chrome, Brave, Edge, Vivaldi on any computer | works | works: the Chrome extension has the same address everywhere, so one `HOME_EMBED_ORIGINS` entry covers every computer |
+| Firefox on another computer | works | add that install's address to `HOME_EMBED_ORIGINS` |
+| Phones and tablets | no | no |
+
+Firefox gives every install its own random address: each computer, each profile, and again after you remove and reinstall the extension. For embed mode, add each one to `HOME_EMBED_ORIGINS`, comma-separated:
+
+```sh
+HOME_EMBED_ORIGINS=chrome-extension://jannhkfcjpmopaokpgkecohlphgbfpfl,moz-extension://<laptop uuid>,moz-extension://<desktop uuid>
+```
+
+Each device's options page shows its own line. After editing `.env`, recreate the container so it reads the file again (`docker compose up -d --force-recreate`); a plain `docker compose restart` keeps the old values.
+
+With Firefox Sync on, the extension's settings (the address, the mode and the suggestion sources) follow you to your other computers. The install address doesn't.
+
+Phones are out: mobile Chrome and Safari don't run this kind of extension, and Firefox for Android runs extensions but doesn't let them replace the new tab.
+
 ## Suggestions and privacy
 
 | Source | Where it comes from | What leaves your browser |
