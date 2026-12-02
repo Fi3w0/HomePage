@@ -3,6 +3,7 @@
   import type { State } from "../../shared/api.ts";
   import { resolveFront } from "../../shared/fronts.ts";
   import Board from "./board/Board.svelte";
+  import ImportV1 from "./board/ImportV1.svelte";
   import StatusBar from "./board/StatusBar.svelte";
   import { boardKey } from "./editor/keys.ts";
   import type { StateStore } from "./editor/session.svelte.ts";
@@ -126,6 +127,7 @@
 <div class="page">
   <div class="backdrop" aria-hidden="true"></div>
   {#if app && board}
+    {#if app.admin}<ImportV1 widgets={app.widgets} onDone={refresh} />{/if}
     <Board
       {board}
       widgets={app.widgets.filter((w) => w.boardId === board.id)}

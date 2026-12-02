@@ -113,3 +113,35 @@
 .status__link:hover {
   color: var(--text);
 }
+
+/* One-time offer to bring v1's browser settings over. */
+.import-v1 {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: var(--step) var(--space);
+  padding: var(--step) var(--space);
+  border: var(--border-width) solid var(--accent);
+  border-radius: var(--r-card);
+  background: var(--card-bg);
+  font-size: var(--fs-sm);
+}
+.import-v1 > span:first-child {
+  flex: 1;
+}
+.import-v1__error {
+  color: var(--danger);
+}
+.import-v1__btn {
+  font: inherit;
+  color: var(--text);
+  background: none;
+  border: var(--border-width) solid var(--line-strong);
+  border-radius: var(--r-control);
+  padding: calc(var(--step) / 2) var(--step);
+  cursor: pointer;
+}
+.import-v1__btn--main {
+  border-color: var(--accent);
+  color: var(--accent);
+}
