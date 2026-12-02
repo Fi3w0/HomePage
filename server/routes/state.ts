@@ -1,5 +1,7 @@
 import type { Hono } from "hono";
 import type { ProviderInfo, State, Widget } from "../../shared/api.ts";
+import { gridColumns } from "../../shared/fronts.ts";
+import { tile } from "../../shared/tile.ts";
 import { TOKENS } from "../../shared/tokens.ts";
 import { WIDGET_TYPES } from "../../shared/widgets.ts";
 import { discordReady } from "../auth/discord.ts";
@@ -15,19 +17,39 @@ import type { Deps } from "./deps.ts";
 export const visible = (widgets: Widget[], admin: boolean) =>
   admin ? widgets : widgets.filter((w) => !w.private);
 
+/**
+ * What a visitor gets: private widgets left out and each board re-tiled so the
+ * others close up around them. The positions are worked out here, so the page
+ * never sees where a private widget was.
+ */
+export function forVisitors(widgets: Widget[], columns: number): Widget[] {
+  const hidden = new Set(widgets.filter((w) => w.private).map((w) => w.id));
+  const boards = [...new Set(widgets.map((w) => w.boardId))];
+  return boards.flatMap((id) =>
+    tile(
+      widgets.filter((w) => w.boardId === id),
+      hidden,
+      columns,
+    ),
+  );
+}
+
 export function stateRoutes(app: Hono, { db, env }: Deps) {
   app.get("/api/health", (c) => c.json({ ok: true }));
 
   app.get("/api/state", (c) => {
     const admin = isAdmin(c, db);
+    const settings = getSettings(db);
+    const fronts = listFronts(db);
+    const widgets = listWidgets(db);
     const state: State = {
       admin,
       editable: discordReady(env.discordLogin) || !!env.adminPasswordHash,
       login: { discord: discordReady(env.discordLogin), password: !!env.adminPasswordHash },
-      settings: getSettings(db),
+      settings,
       boards: listBoards(db),
-      widgets: visible(listWidgets(db), admin),
-      fronts: listFronts(db),
+      widgets: admin ? widgets : forVisitors(widgets, gridColumns(fronts, settings.activeFront)),
+      fronts,
     };
     return c.json(state);
   });

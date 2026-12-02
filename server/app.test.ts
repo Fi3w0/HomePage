@@ -74,6 +74,20 @@ describe("visitors", () => {
     expect(state.fronts.map((f) => f.id)).toEqual(["abyssal", "night", "terminal", "ambient"]);
   });
 
+  test("get the board re-tiled around the private widgets", async () => {
+    const { app } = setup();
+    const state = (await (await req(app, "/api/state")).json()) as State;
+    const at = (type: string) => {
+      const w = state.widgets.find((x) => x.type === type);
+      return w && [w.x, w.y, w.w, w.h];
+    };
+    // Discord hidden: GitHub and music split its row. Docker hidden: the left column shares its rows.
+    expect(at("github")).toEqual([0, 4, 6, 6]);
+    expect(at("music")).toEqual([6, 4, 6, 6]);
+    expect(at("minecraft")).toEqual([0, 10, 6, 6]);
+    expect(at("wishlist")).toEqual([0, 24, 6, 7]);
+  });
+
   test("can't write", async () => {
     const { app } = setup();
     const res = await req(app, "/api/boards", { method: "POST", body: "{}" });

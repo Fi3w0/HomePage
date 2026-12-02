@@ -1,7 +1,6 @@
 <script lang="ts">
   import type { Board, Feed, Widget } from "../../../shared/api.ts";
   import type { StateStore } from "../editor/session.svelte.ts";
-  import { arrange } from "../lib/layout.ts";
   import BoardTabs from "./BoardTabs.svelte";
   import WidgetFrame from "./WidgetFrame.svelte";
 
@@ -23,9 +22,9 @@
     onDoneEditing?: () => void;
   } = $props();
 
-  // Hidden private widgets leave holes: neighbours widen across them,
-  // everything below moves up, and a shorter column stretches to the bottom.
-  const placed = $derived(arrange(widgets, columns));
+  // Positions come ready: for visitors the server has already re-tiled the
+  // board around private widgets (shared/tile.ts).
+  const placed = $derived(widgets);
   // The tabs live in the clock widget; without one they get their own strip.
   const hasClock = $derived(widgets.some((w) => w.type === "clock"));
 </script>

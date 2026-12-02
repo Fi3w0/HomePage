@@ -289,3 +289,10 @@ export function isFrontBase(value: unknown): value is FrontBase {
 export function resolveFront(front: Pick<Front, "base" | "tokens">): TokenMap {
   return { ...BASE_DEFAULTS[front.base], ...front.tokens };
 }
+
+/** Grid columns of the active front: the width every board is laid out in. */
+export function gridColumns(fronts: readonly Front[], active: string): number {
+  const front = fronts.find((f) => f.id === active);
+  const v = front ? resolveFront(front)["grid.columns"] : undefined;
+  return typeof v === "number" ? v : 12;
+}

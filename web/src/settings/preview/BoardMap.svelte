@@ -1,11 +1,11 @@
 <script lang="ts">
   import type { Widget } from "../../../../shared/api.ts";
-  import { arrange } from "../../lib/layout.ts";
+  import { tile } from "../../../../shared/tile.ts";
   import { labelOf } from "../edits.ts";
   import { widgetPath } from "../pages.ts";
 
   // A small map of a board. As a visitor sees it, private widgets are left out
-  // and the gaps close, the same way the board does it.
+  // and the rest re-tiled, the same way the server does it for visitors.
   let {
     widgets,
     columns = 12,
@@ -22,7 +22,7 @@
     small?: boolean;
   } = $props();
 
-  const shown = $derived(visitor ? arrange(widgets.filter((w) => !w.private), columns) : widgets);
+  const shown = $derived(visitor ? tile(widgets, new Set(widgets.filter((w) => !!w.private).map((w) => w.id)), columns) : widgets);
 </script>
 
 <figure class="s-map" aria-label={label}>

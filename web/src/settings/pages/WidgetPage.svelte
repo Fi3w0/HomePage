@@ -1,11 +1,12 @@
 <script lang="ts">
-  import { compact } from "../../lib/layout.ts";
+  import { tile } from "../../../../shared/tile.ts";
   import { boardPath } from "../../lib/boards.ts";
   import { layoutOp, type Op } from "../../editor/ops.ts";
   import ConfirmButton from "../controls/ConfirmButton.svelte";
   import Toggle from "../controls/Toggle.svelte";
   import { getSettings } from "../context.ts";
   import { defaultsOp, labelOf, privacyOp, typeOf } from "../edits.ts";
+  import { boardColumns } from "../look.ts";
   import OptionForm from "../forms/OptionForm.svelte";
   import WidgetPreview from "../preview/WidgetPreview.svelte";
   import Group from "../shell/Group.svelte";
@@ -27,9 +28,10 @@
 
   function remove() {
     if (!widget) return;
-    const rest = s.widgets.filter((w) => w.boardId === widget.boardId && w.id !== widget.id);
+    const onBoard = s.widgets.filter((w) => w.boardId === widget.boardId);
+    const rest = onBoard.filter((w) => w.id !== widget.id);
     const ops: Op[] = [{ kind: "remove", widget }];
-    const closed = layoutOp(widget.boardId, rest, compact(rest));
+    const closed = layoutOp(widget.boardId, rest, tile(onBoard, new Set([widget.id]), boardColumns(s)));
     if (closed) ops.push(closed);
     ctx.session.change(`Remove ${labelOf(widget)}`, ops);
     ctx.go("/settings/widgets");

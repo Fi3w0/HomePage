@@ -2,7 +2,7 @@
   import type { Board, Feed, Widget } from "../../../shared/api.ts";
   import { defaultOptions, WIDGET_BY_TYPE, type WidgetType } from "../../../shared/widgets.ts";
   import WidgetFrame from "../board/WidgetFrame.svelte";
-  import { compact } from "../lib/layout.ts";
+  import { tile } from "../../../shared/tile.ts";
   import EditBar from "./EditBar.svelte";
   import "./editor.css";
   import { type Metrics, place, spotFor, steps } from "./grid.ts";
@@ -142,7 +142,8 @@
   function remove(w: Widget) {
     const rest = widgets.filter((o) => o.id !== w.id);
     const ops: Op[] = [{ kind: "remove", widget: w }];
-    const closed = layoutOp(board.id, rest, compact(rest.map(box)));
+    // The others re-tile into its space, like closing a window in a tiling WM.
+    const closed = layoutOp(board.id, rest, tile(widgets.map(box), new Set([w.id]), columns));
     if (closed) ops.push(closed);
     session.change(`Remove ${labelOf(w)}`, ops);
   }

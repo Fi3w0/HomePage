@@ -1,5 +1,5 @@
 import type { State } from "../../../shared/api.ts";
-import { BUILTIN_FRONTS, resolveFront } from "../../../shared/fronts.ts";
+import { BUILTIN_FRONTS, gridColumns, resolveFront } from "../../../shared/fronts.ts";
 import type { TokenMap } from "../../../shared/tokens.ts";
 
 // The settings app always wears the built-in Abyssal front, whatever front the board uses.
@@ -22,8 +22,4 @@ export function widgetPixels(w: number, h: number): { width: number; height: num
 }
 
 /** Grid columns of the board's active front, which new widgets must fit. */
-export function boardColumns(state: State): number {
-  const front = state.fronts.find((f) => f.id === state.settings.activeFront);
-  const v = front ? resolveFront(front)["grid.columns"] : undefined;
-  return typeof v === "number" ? v : 12;
-}
+export const boardColumns = (state: State): number => gridColumns(state.fronts, state.settings.activeFront);
