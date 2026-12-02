@@ -1,6 +1,6 @@
 # v2 memory for Discord and music
 
-Status: in progress
+Status: done, waiting for Fiw's look review
 Updated: 2026-12-02
 
 Goal: the dashboard remembers. Discord: today's timeline, week totals per game or app (with the change from last week), last seen when offline, and streaks. Music: top artists and tracks for week, month and year, listens today and this week, a listening streak, and a longer scrolling recent list.
@@ -23,4 +23,8 @@ Out: voice channels, friends online, open-in-Discord (Fiw didn't pick them).
 
 ## Result
 
--
+- Commits 242473a..b7ceb3c on `v2`. `scripts/check` passes, 94 tests: Discord sessions from samples (the gap rule, blips dropped, last seen), week totals against last week, streaks with the 5-minute rule, music counts, streak and top lists per range, duplicate listens ignored, local-day handling in Europe/Madrid.
+- Real data: the recorder ran 20 s against ListenBrainz user Fi3w0 on a temp database: 9,099 listens back to 2026-06-12 (backfill still going), today 2, this week 579, a 106-day streak, top artist this week Раковая выхухоль (103).
+- Not verified: the Discord recorder against the real bot (only reachable inside the homelab network); covered by the unit tests.
+- Cards: music has a counts line and a recent / top switch with week, month and year; Discord has today's timeline (one colour per app, a marker for now), streak chips and a week / recent switch with change from last week. Colours never clash within a card.
+- Also in this round: the Game shelf is taller (10 games by default, up to 25, rows scroll under the banner) and the settings board map is readable (taller rows, sizes, private marked, news titles, brackets on hover).
