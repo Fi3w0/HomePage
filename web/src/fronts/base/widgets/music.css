@@ -69,3 +69,27 @@
     animation: none;
   }
 }
+
+/* Memory: counts line, rank numbers in top lists. */
+.music__counts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--step) / 2) var(--space);
+  flex-shrink: 0;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  letter-spacing: var(--tracking-label);
+  color: var(--muted);
+}
+.music__counts b {
+  color: var(--text);
+  font-size: var(--fs-sm);
+}
+.row__rank {
+  width: 1.6em;
+  flex-shrink: 0;
+  text-align: right;
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  color: var(--faint);
+}

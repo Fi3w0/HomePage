@@ -63,3 +63,35 @@ export function clockTime(d: Date, { seconds = false, hour12 = false } = {}): st
   const time = `${hh}:${pad(d.getMinutes())}${seconds ? `:${pad(d.getSeconds())}` : ""}`;
   return hour12 ? `${time} ${h >= 12 ? "pm" : "am"}` : time;
 }
+
+/** "+1h 20m", "−35m", "new" for this week against last week, in minutes. */
+export function change(minutes: number, previous: number): string {
+  if (!previous) return "new";
+  const d = Math.round(minutes - previous);
+  if (Math.abs(d) < 1) return "same";
+  return `${d > 0 ? "+" : "−"}${duration(Math.abs(d))}`;
+}
+
+/** One of five accent colours, picked the same way for the same name every time. */
+export function hueOf(name: string): number {
+  let h = 0;
+  for (const c of name) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  return h % 5;
+}
+
+/**
+ * Colours for a set of names shown together: each keeps its own hue unless an
+ * earlier name took it, then gets the next free one, so up to five never clash.
+ */
+export function hues(names: readonly string[]): Map<string, number> {
+  const out = new Map<string, number>();
+  const used = new Set<number>();
+  for (const n of names) {
+    if (out.has(n)) continue;
+    let h = hueOf(n);
+    for (let i = 0; i < 5 && used.has(h); i++) h = (h + 1) % 5;
+    out.set(n, h);
+    used.add(h);
+  }
+  return out;
+}

@@ -64,3 +64,79 @@
   border-radius: var(--r-control);
   flex-shrink: 0;
 }
+
+/* Memory: today's timeline, streak chips, week totals. */
+.day {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--step) / 2);
+  flex-shrink: 0;
+}
+.day__strip {
+  position: relative;
+  height: 1.1em;
+  background: var(--raised);
+  border: var(--border-width) solid var(--line);
+  border-radius: var(--r-control);
+  overflow: hidden;
+}
+.day__block {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  background: var(--hue);
+  opacity: 0.85;
+}
+.day__now {
+  position: absolute;
+  top: -1px;
+  bottom: -1px;
+  width: 1px;
+  background: var(--text);
+}
+.day__ticks {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--font-mono);
+  font-size: calc(var(--fs-xs) * 0.9);
+  color: var(--faint);
+}
+.day__legend,
+.streaks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: calc(var(--step) / 2) var(--step);
+  flex-shrink: 0;
+}
+.day__key {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+  font-size: var(--fs-xs);
+  color: var(--muted);
+}
+.streaks .badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4em;
+}
+.week__total {
+  font-family: var(--font-mono);
+  font-size: var(--fs-sm);
+  color: var(--text);
+  flex-shrink: 0;
+}
+.week__change {
+  min-width: 5.5em;
+  text-align: right;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  color: var(--faint);
+  flex-shrink: 0;
+}
+.week__change[data-dir="up"] {
+  color: var(--success);
+}
+.week__change[data-dir="down"] {
+  color: var(--warn);
+}

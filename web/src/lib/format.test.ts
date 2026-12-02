@@ -1,5 +1,16 @@
 import { expect, test } from "bun:test";
-import { ago, clockTime, compactNumber, dayPart, duration, hours, longDate } from "./format.ts";
+import {
+  ago,
+  change,
+  clockTime,
+  compactNumber,
+  dayPart,
+  duration,
+  hours,
+  hueOf,
+  hues,
+  longDate,
+} from "./format.ts";
 
 const MIN = 60_000;
 
@@ -28,4 +39,16 @@ test("clock and date", () => {
   expect(clockTime(new Date(2026, 11, 2, 15, 5), { hour12: true })).toBe("3:05 pm");
   expect(longDate(d)).toBe("wednesday · 2 dec 2026");
   expect([3, 9, 14, 19, 23].map(dayPart)).toEqual(["night", "morning", "afternoon", "evening", "night"]);
+});
+
+test("week change and stable hues", () => {
+  expect(change(742, 515)).toBe("+3h 47m");
+  expect(change(690, 802)).toBe("−1h 52m");
+  expect(change(204, 0)).toBe("new");
+  expect(change(60, 60)).toBe("same");
+  expect(hueOf("Terraria")).toBe(hueOf("Terraria"));
+  expect(hueOf("Terraria")).toBeGreaterThanOrEqual(0);
+  expect(hueOf("Terraria")).toBeLessThan(5);
+  const h = hues(["Terraria", "IntelliJ IDEA", "Spotify", "Deadlock", "Minecraft"]);
+  expect(new Set(h.values()).size).toBe(5);
 });

@@ -187,3 +187,68 @@ a.row__title:hover {
   background: var(--raised);
   color: var(--muted);
 }
+
+/* Segmented switch inside a card. */
+.switch {
+  display: inline-flex;
+  gap: 2px;
+  padding: 2px;
+  border: var(--border-width) solid var(--line);
+  border-radius: var(--r-chip);
+}
+.switch__opt {
+  font: inherit;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  letter-spacing: var(--tracking-label);
+  color: var(--muted);
+  background: none;
+  border: 0;
+  border-radius: var(--r-chip);
+  padding: 1px var(--step);
+  cursor: pointer;
+}
+.switch__opt:hover {
+  color: var(--text);
+}
+.switch__opt[aria-selected="true"] {
+  color: var(--crust);
+  background: var(--text);
+}
+.card__bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--step);
+  flex-shrink: 0;
+}
+
+/* Accent colours picked per name (lib/format.ts hueOf). */
+[data-hue="0"] {
+  --hue: var(--accent);
+}
+[data-hue="1"] {
+  --hue: var(--cyan);
+}
+[data-hue="2"] {
+  --hue: var(--rose);
+}
+[data-hue="3"] {
+  --hue: var(--warn);
+}
+[data-hue="4"] {
+  --hue: var(--success);
+}
+.hue-dot {
+  width: 0.6em;
+  height: 0.6em;
+  flex-shrink: 0;
+  border-radius: 50%;
+  background: var(--hue);
+}
+.memo {
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  color: var(--faint);
+  flex-shrink: 0;
+}
