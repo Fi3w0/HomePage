@@ -60,3 +60,15 @@ export function parseJson<T>(text: string, fallback: T): T {
 }
 
 export const newId = () => crypto.randomUUID().replaceAll("-", "").slice(0, 12);
+
+const ID = /^[a-z0-9][a-z0-9_-]{0,39}$/i;
+
+/**
+ * An id for a new row: the client's, when it sent a well-formed one (undoing a
+ * delete brings the row back under its old id), or a fresh one. Undefined means
+ * the client's id is malformed.
+ */
+export function chooseId(value: unknown): string | undefined {
+  if (value === undefined) return newId();
+  return typeof value === "string" && ID.test(value) ? value : undefined;
+}

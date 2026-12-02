@@ -1,16 +1,20 @@
 import type { Hono } from "hono";
 import { createBoard, deleteBoard, getBoard, updateBoard } from "../db/boards.ts";
 import { createFront, deleteFront, getFront, updateFront } from "../db/fronts.ts";
+import { chooseId } from "../db/index.ts";
 import { getSettings, updateSettings } from "../db/settings.ts";
 import { applyLayout, createWidget, deleteWidget, getWidget, updateWidget } from "../db/widgets.ts";
-import { bad, body, type Deps, notFound } from "./deps.ts";
+import { bad, body, type Deps, notFound, taken } from "./deps.ts";
 
 // Every route here is behind the admin guard in app.ts.
 export function editRoutes(app: Hono, { db, changes }: Deps) {
   app.post("/api/boards", async (c) => {
     const input = await body(c);
     if (!input) return bad(c);
-    const board = createBoard(db, { name: input.name });
+    const id = chooseId(input.id);
+    if (!id) return bad(c, "bad_id");
+    if (getBoard(db, id)) return taken(c);
+    const board = createBoard(db, { name: input.name, id });
     changes.emit(null);
     return c.json(board, 201);
   });
@@ -45,7 +49,11 @@ export function editRoutes(app: Hono, { db, changes }: Deps) {
     const id = c.req.param("id");
     if (!getBoard(db, id)) return notFound(c);
     const input = await body(c);
-    const widget = input && createWidget(db, id, input);
+    if (!input) return bad(c);
+    const widgetId = chooseId(input.id);
+    if (!widgetId) return bad(c, "bad_id");
+    if (getWidget(db, widgetId)) return taken(c);
+    const widget = createWidget(db, id, input, widgetId);
     if (!widget) return bad(c, "unknown_widget_type");
     changes.emit(id);
     return c.json(widget, 201);

@@ -168,6 +168,14 @@ describe("admin", () => {
     const wid = widget.data.id as string;
 
     expect((await json(`/api/boards/${id}/widgets`, "POST", { type: "nope" })).status).toBe(400);
+    // Undo brings a deleted widget back under its own id.
+    const again = await json(`/api/boards/${id}/widgets`, "POST", { type: "note", id: "restored-1" });
+    expect(again).toMatchObject({ status: 201, data: { id: "restored-1" } });
+    expect((await json(`/api/boards/${id}/widgets`, "POST", { type: "note", id: "restored-1" })).status).toBe(
+      409,
+    );
+    expect((await json(`/api/boards/${id}/widgets`, "POST", { type: "note", id: "../x" })).status).toBe(400);
+    expect((await json("/api/boards", "POST", { name: "dup", id })).status).toBe(409);
 
     const patched = await json(`/api/widgets/${wid}`, "PATCH", {
       options: { channels: ["a", "b"] },
@@ -185,7 +193,7 @@ describe("admin", () => {
       body: JSON.stringify({ items: [{ id: wid, x: 2, y: 3, w: 1, h: 1 }] }),
       cookie,
     });
-    const placed = ((await layout.json()) as Widget[])[0];
+    const placed = ((await layout.json()) as Widget[]).find((w) => w.id === wid);
     expect(placed).toMatchObject({ x: 2, y: 3, w: 2, h: 2 });
 
     const visitor = (await (await req(app, "/api/state")).json()) as State;

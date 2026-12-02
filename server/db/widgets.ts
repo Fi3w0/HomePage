@@ -67,12 +67,17 @@ function save(db: Db, w: Widget) {
   );
 }
 
-export function createWidget(db: Db, boardId: string, input: Record<string, unknown>): Widget | null {
+export function createWidget(
+  db: Db,
+  boardId: string,
+  input: Record<string, unknown>,
+  id = newId(),
+): Widget | null {
   const type = typeof input.type === "string" ? WIDGET_BY_TYPE.get(input.type) : undefined;
   if (!type) return null;
   const w = int(input.w, type.minSize.w, MAX_COLUMNS, type.size.w);
   const widget: Widget = {
-    id: newId(),
+    id,
     boardId,
     type: type.type,
     x: int(input.x, 0, MAX_COLUMNS - w, 0),

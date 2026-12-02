@@ -25,3 +25,4 @@ export async function body(c: Context): Promise<Record<string, unknown> | null> 
 
 export const bad = (c: Context, error = "bad_request") => c.json({ error }, 400);
 export const notFound = (c: Context) => c.json({ error: "not_found" }, 404);
+export const taken = (c: Context) => c.json({ error: "id_taken" }, 409);
