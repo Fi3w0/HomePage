@@ -17,6 +17,12 @@ const copy = <T>(value: T): T => JSON.parse(JSON.stringify(value)) as T;
 export const typeOf = (w: Widget): WidgetType | undefined => WIDGET_BY_TYPE.get(w.type);
 export const labelOf = (w: Widget) => typeOf(w)?.label ?? w.type;
 
+/** The label plus what tells two of the same kind apart (a news card's title). */
+export function nameOf(w: Widget): string {
+  const title = w.type === "news" ? w.options.title : undefined;
+  return typeof title === "string" && title.trim() ? `${labelOf(w)} · ${title.trim()}` : labelOf(w);
+}
+
 export function optionOp(w: Widget, key: string, value: OptionValue): Op {
   return {
     kind: "widget",

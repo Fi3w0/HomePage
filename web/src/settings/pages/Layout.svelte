@@ -18,7 +18,7 @@
         <a class="s-btn" href="{boardPath(b.id)}?edit">Open editor</a>
       </Row>
       <div class="s-group__wide">
-        <BoardMap {widgets} label="{b.name} · {widgets.length} widgets · click one for its settings" />
+        <BoardMap {widgets} size="large" label="{b.name} · {widgets.length} widgets · click one for its settings" />
       </div>
     </Group>
   {/each}

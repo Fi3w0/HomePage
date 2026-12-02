@@ -43,8 +43,8 @@
           {/each}
         </div>
       {/if}
-      <BoardMap widgets={onBoard} columns={boardColumns(s)} small label="you see" />
-      <BoardMap widgets={onBoard} columns={boardColumns(s)} small visitor label="visitors see" />
+      <BoardMap widgets={onBoard} columns={boardColumns(s)} size="small" label="you see" />
+      <BoardMap widgets={onBoard} columns={boardColumns(s)} size="small" visitor label="visitors see" />
     {/if}
   {/snippet}
 </Page>

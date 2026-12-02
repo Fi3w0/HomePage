@@ -6,49 +6,119 @@
   gap: 8px;
 }
 .s-map__grid {
+  --row: 9px;
+  --gap: 3px;
   display: grid;
-  grid-auto-rows: 7px;
-  gap: 3px;
+  grid-auto-rows: var(--row);
+  gap: var(--gap);
   padding: 10px;
   border: 1px solid var(--s-hair);
   background: color-mix(in srgb, var(--crust) 60%, transparent);
 }
+.s-map__grid[data-size="large"] {
+  --row: 20px;
+  --gap: 4px;
+  padding: 14px;
+}
+.s-map__grid[data-size="small"] {
+  --row: 5px;
+  --gap: 2px;
+}
+
 .s-map__box {
+  position: relative;
   min-width: 0;
   overflow: hidden;
-  padding: 3px 5px;
-  font-size: 9.5px;
-  line-height: 1.2;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 2px;
+  padding: 3px 6px;
+  font-size: 10px;
+  line-height: 1.3;
   color: var(--muted);
   background: var(--s-soft);
   border: 1px solid var(--s-hair-strong);
+  transition:
+    border-color var(--dur) var(--ease),
+    color var(--dur) var(--ease);
 }
-.s-map__box span {
-  display: block;
+/* One-row boxes put the name and the size on one line. */
+.s-map__box[data-rows="1"] {
+  flex-direction: row;
+  align-items: center;
+  padding-block: 0;
+}
+[data-size="large"] .s-map__box {
+  padding: 6px 9px;
+  font-size: 11.5px;
+}
+[data-size="large"] .s-map__box[data-rows="1"] {
+  padding: 0 9px;
+}
+[data-size="small"] .s-map__box {
+  padding: 1px 4px;
+  font-size: 8.5px;
+}
+.s-map__name {
+  color: var(--text);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  min-width: 0;
 }
-.s-map__box:hover {
+.s-map__meta {
+  align-self: flex-end;
+  display: flex;
+  gap: 8px;
+  font-size: 10.5px;
+  color: var(--faint);
+  white-space: nowrap;
+}
+.s-map__box[data-rows="1"] .s-map__meta {
+  align-self: center;
+}
+.s-map__meta em {
+  font-style: normal;
+  color: var(--warn);
+}
+/* Hover and the current widget get the Abyssal corner brackets. */
+.s-map__box::before,
+.s-map__box::after {
+  content: "";
+  position: absolute;
+  width: 6px;
+  height: 6px;
+  border: 0 solid var(--text);
+  opacity: 0;
+  transition: opacity var(--dur) var(--ease);
+}
+.s-map__box::before {
+  top: -1px;
+  left: -1px;
+  border-top-width: 2px;
+  border-left-width: 2px;
+}
+.s-map__box::after {
+  bottom: -1px;
+  right: -1px;
+  border-bottom-width: 2px;
+  border-right-width: 2px;
+}
+.s-map__box:hover,
+.s-map__box--current {
   color: var(--text);
   border-color: var(--text);
+}
+.s-map__box:hover::before,
+.s-map__box:hover::after,
+.s-map__box--current::before,
+.s-map__box--current::after {
+  opacity: 1;
 }
 .s-map__box--private {
   border-style: dashed;
   background: repeating-linear-gradient(-45deg, var(--s-soft) 0 4px, transparent 4px 8px);
-}
-.s-map__box--current {
-  color: var(--crust);
-  background: var(--text);
-  border-color: var(--text);
-}
-.s-map__grid--small {
-  grid-auto-rows: 4px;
-  gap: 2px;
-}
-.s-map__grid--small .s-map__box {
-  padding: 1px 4px;
-  font-size: 8.5px;
 }
 .s-map__empty {
   grid-column: 1 / -1;
