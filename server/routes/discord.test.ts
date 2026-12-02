@@ -1,6 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import type { State } from "../../shared/api.ts";
 import { createApp } from "../app.ts";
+import { avatarUrl } from "../auth/discord.ts";
 import { createLimiter } from "../auth/ratelimit.ts";
 import { openDb } from "../db/index.ts";
 import { seed } from "../db/seed.ts";
@@ -21,7 +22,8 @@ function fakeDiscord(who: { id: string }) {
       if (form.get("code") === "bad") return Response.json({ error: "invalid_grant" }, { status: 400 });
       return Response.json({ access_token: "tok", token_type: "Bearer" });
     }
-    if (url.endsWith("/api/users/@me")) return Response.json({ id: who.id, username: "x" });
+    if (url.endsWith("/api/users/@me"))
+      return Response.json({ id: who.id, username: "x", global_name: "Fiw", avatar: "a".repeat(32) });
     if (url.endsWith("/api/oauth2/token/revoke")) return new Response("", { status: 200 });
     return new Response("", { status: 404 });
   }) as typeof fetch;
@@ -97,6 +99,12 @@ describe("discord sign-in", () => {
     expect(res.headers.getSetCookie().join("\n")).toContain("SameSite=Strict");
     const s = (await (await get("/api/state", session)).json()) as State;
     expect(s.admin).toBe(true);
+    // The settings app shows the Discord name and avatar; visitors get neither.
+    expect(s.account).toEqual({
+      name: "Fiw",
+      avatar: `https://cdn.discordapp.com/avatars/${ADMIN}/${"a".repeat(32)}.png?size=128`,
+    });
+    expect(((await (await get("/api/state")).json()) as State).account).toBeNull();
     // The token is used once and revoked; the secret goes by Basic auth, never in the URL.
     expect(discord.calls.some((c) => c.startsWith("POST https://discord.com/api/oauth2/token/revoke"))).toBe(
       true,
@@ -160,4 +168,13 @@ describe("discord sign-in", () => {
     const res = await get(`/api/auth/discord/callback?code=abc&state=${state}`, cookie);
     expect(res.headers.get("location")).toContain("error=too_many_attempts");
   });
+});
+
+test("avatarUrl only builds Discord CDN addresses from real avatar hashes", () => {
+  expect(avatarUrl("123", "0123456789abcdef0123456789abcdef")).toBe(
+    "https://cdn.discordapp.com/avatars/123/0123456789abcdef0123456789abcdef.png?size=128",
+  );
+  expect(avatarUrl("123", "a_0123456789abcdef0123456789abcdef")).toContain("/a_0123");
+  expect(avatarUrl("123", null)).toBeNull();
+  expect(avatarUrl("123", "../../evil")).toBeNull();
 });

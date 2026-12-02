@@ -1,5 +1,6 @@
 import type { Context, Hono } from "hono";
 import { deleteCookie, getCookie, setCookie } from "hono/cookie";
+import type { Account } from "../../shared/api.ts";
 import { isHttps } from "../auth/guard.ts";
 import { clientKey } from "../auth/ratelimit.ts";
 import { createSession, deleteSession, SESSION_COOKIE, SESSION_TTL_MS } from "../auth/sessions.ts";
@@ -7,8 +8,8 @@ import type { Db } from "../db/index.ts";
 import { body, type Deps } from "./deps.ts";
 
 /** Signs this browser in: a new session in an httpOnly, SameSite=Strict cookie. */
-export function startSession(c: Context, db: Db) {
-  setCookie(c, SESSION_COOKIE, createSession(db), {
+export function startSession(c: Context, db: Db, account: Account | null = null) {
+  setCookie(c, SESSION_COOKIE, createSession(db, account), {
     httpOnly: true,
     sameSite: "Strict",
     secure: isHttps(c),

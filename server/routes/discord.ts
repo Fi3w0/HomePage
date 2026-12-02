@@ -1,7 +1,14 @@
 import type { Context, Hono } from "hono";
 import { deleteCookie, getCookie, setCookie } from "hono/cookie";
 import { safeNext } from "../../shared/paths.ts";
-import { authorizeUrl, discordReady, exchangeCode, revoke, userId } from "../auth/discord.ts";
+import {
+  authorizeUrl,
+  type DiscordUser,
+  discordReady,
+  discordUser,
+  exchangeCode,
+  revoke,
+} from "../auth/discord.ts";
 import { isHttps } from "../auth/guard.ts";
 import { clientKey } from "../auth/ratelimit.ts";
 import { startSession } from "./auth.ts";
@@ -61,11 +68,11 @@ export function discordRoutes(app: Hono, { db, env, limiter, fetch: f = fetch }:
     const client = clientKey(c.req.raw.headers);
     if (limiter.blocked(client)) return toLogin(c, next, { error: "too_many_attempts" });
 
-    let id: string;
+    let user: DiscordUser;
     try {
       const token = await exchangeCode(config, code, redirectUri(c), f);
       try {
-        id = await userId(config, token, f);
+        user = await discordUser(config, token, f);
       } finally {
         void revoke(config, token, f);
       }
@@ -74,13 +81,14 @@ export function discordRoutes(app: Hono, { db, env, limiter, fetch: f = fetch }:
       return toLogin(c, next, { error: "discord_failed" });
     }
 
+    const { id } = user;
     if (!config.adminIds.includes(id)) {
       limiter.fail(client);
       console.warn(`[discord login] refused Discord user ${id}: not in HOME_ADMIN_DISCORD_IDS`);
       return toLogin(c, next, { error: "not_allowed", id });
     }
     limiter.reset(client);
-    startSession(c, db);
+    startSession(c, db, user.account);
     return toLogin(c, next);
   });
 }

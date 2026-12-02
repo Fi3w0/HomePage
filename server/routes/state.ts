@@ -1,4 +1,5 @@
 import type { Hono } from "hono";
+import { getCookie } from "hono/cookie";
 import type { ProviderInfo, State, Widget } from "../../shared/api.ts";
 import { gridColumns } from "../../shared/fronts.ts";
 import { tile } from "../../shared/tile.ts";
@@ -6,6 +7,7 @@ import { TOKENS } from "../../shared/tokens.ts";
 import { WIDGET_TYPES } from "../../shared/widgets.ts";
 import { discordReady } from "../auth/discord.ts";
 import { isAdmin } from "../auth/guard.ts";
+import { SESSION_COOKIE, sessionAccount } from "../auth/sessions.ts";
 import { listBoards } from "../db/boards.ts";
 import { listFronts } from "../db/fronts.ts";
 import { getSettings } from "../db/settings.ts";
@@ -44,6 +46,7 @@ export function stateRoutes(app: Hono, { db, env }: Deps) {
     const widgets = listWidgets(db);
     const state: State = {
       admin,
+      account: admin ? sessionAccount(db, getCookie(c, SESSION_COOKIE)) : null,
       editable: discordReady(env.discordLogin) || !!env.adminPasswordHash,
       login: { discord: discordReady(env.discordLogin), password: !!env.adminPasswordHash },
       settings,

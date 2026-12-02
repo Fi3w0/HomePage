@@ -13,6 +13,9 @@
 
   const index = $derived(buildIndex(ctx.state.widgets, ctx.state.boards));
   const results = $derived(search(index, query));
+  const avatar = $derived(ctx.state.account?.avatar ?? null);
+  // A Discord avatar that fails to load (changed since sign-in, or offline) falls back to the letter.
+  let broken = $state<string | null>(null);
   const front = $derived(ctx.state.fronts.find((f) => f.id === ctx.state.settings.activeFront)?.name ?? "abyssal");
 
   export function focusSearch() {
@@ -28,7 +31,13 @@
 
 <aside class="s-side">
   <div class="s-account">
-    <span class="s-account__avatar" aria-hidden="true">{name.slice(0, 1).toUpperCase()}</span>
+    <span class="s-account__avatar" aria-hidden="true">
+      {#if avatar && broken !== avatar}
+        <img src={avatar} alt="" referrerpolicy="no-referrer" onerror={() => (broken = avatar)} />
+      {:else}
+        {name.slice(0, 1).toUpperCase()}
+      {/if}
+    </span>
     <span class="s-account__text">
       <span class="s-account__name">{name}</span>
       <span class="s-account__meta">account · {front.toLowerCase()}</span>

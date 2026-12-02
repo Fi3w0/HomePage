@@ -49,6 +49,8 @@ const MIGRATIONS: string[] = [
      PRIMARY KEY (user, listened_at, song)
    );
    CREATE TABLE memory_meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);`,
+  // The Discord name and avatar a session signed in with (JSON), for the settings app.
+  `ALTER TABLE sessions ADD COLUMN account TEXT;`,
 ];
 
 export type Db = Database;

@@ -20,6 +20,7 @@ const board = (id: string, sort: number): Board => ({ id, name: id, sort, tokens
 
 const state = (): State => ({
   admin: true,
+  account: null,
   editable: true,
   login: { discord: true, password: false },
   settings: { activeFront: "abyssal", startBoard: "home", title: "home" },

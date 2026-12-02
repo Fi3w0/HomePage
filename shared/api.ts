@@ -30,8 +30,17 @@ export interface Settings {
   title: string;
 }
 
+/** Who signed in, when it was through Discord. */
+export interface Account {
+  name: string;
+  /** A Discord CDN image address, or null when the account has no avatar. */
+  avatar: string | null;
+}
+
 export interface State {
   admin: boolean;
+  /** The signed-in Discord account; null for visitors and password sign-ins. */
+  account: Account | null;
   /** False when no way to sign in is configured: editing is off for everyone. */
   editable: boolean;
   /** Which sign-in methods the server has turned on. */
