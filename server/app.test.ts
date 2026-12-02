@@ -225,6 +225,7 @@ test("live stream sends feeds for visible widgets only", async () => {
     text += new TextDecoder().decode(value);
   }
   await reader.cancel();
+  expect(text).toContain("event: ready");
   expect(text).toContain("event: feed");
   expect(text).not.toContain(docker ?? "x");
   expect((await req(app, "/api/live?board=missing")).status).toBe(404);

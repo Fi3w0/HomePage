@@ -29,6 +29,8 @@ export function liveRoutes(app: Hono, { db, hub, changes }: Deps) {
 
     return streamSSE(c, async (stream) => {
       open++;
+      // Flushes the headers now, so the page knows it's connected even on a board without feeds.
+      await stream.writeSSE({ event: "ready", data: "" });
       const cleanups: (() => void)[] = [];
       let done = false;
       const closed = new Promise<void>((resolve) => {
