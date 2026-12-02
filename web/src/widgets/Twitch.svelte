@@ -5,8 +5,7 @@
   import type { WidgetProps } from "./types.ts";
 
   let { feed }: WidgetProps = $props();
-  const sorted = (list: Streamer[]) =>
-    [...list].sort((a, b) => Number(b.live) - Number(a.live) || (b.viewers ?? 0) - (a.viewers ?? 0));
+  const url = (s: Streamer) => `https://twitch.tv/${s.login}`;
 </script>
 
 <Card title="live now" meta="twitch" {feed}>
@@ -15,23 +14,45 @@
     <span class="badge" data-state={live ? "live" : "off"}>{live ? `${live} live` : "quiet"}</span>
   {/snippet}
   {#snippet body(d: Streamer[])}
+    {@const live = d.filter((s) => s.live).sort((a, b) => (b.viewers ?? 0) - (a.viewers ?? 0))}
+    {@const offline = d.filter((s) => !s.live)}
     {#if !d.length}
       <p class="card__empty">No channels followed.</p>
-    {:else}
-      <ul class="list">
-        {#each sorted(d) as s (s.login)}
-          <li class="row streamer" data-live={s.live}>
-            <img class="row__avatar" src={s.avatar} alt="" />
-            <a class="row__main" href="https://twitch.tv/{s.login}" target="_blank" rel="noopener noreferrer">
+    {/if}
+    {#if live.length}
+      <div class="streams" data-count={live.length}>
+        {#each live as s (s.login)}
+          <a class="stream" href={url(s)} target="_blank" rel="noopener noreferrer">
+            <span class="stream__preview">
+              {#if s.preview}<img src={s.preview} alt="" />{:else}<img src={s.avatar} alt="" />{/if}
+              <span class="badge badge--live stream__viewers">{compactNumber(s.viewers ?? 0)}</span>
+              {#if s.uptime !== undefined}<span class="stream__uptime">{duration(s.uptime)}</span>{/if}
+            </span>
+            <span class="stream__info">
+              <img class="row__avatar" src={s.avatar} alt="" />
+              <span class="row__main">
+                <span class="row__title">{s.name}</span>
+                <span class="row__sub">{s.game ?? ""}</span>
+                {#if s.title}<span class="row__sub row__sub--faint">{s.title}</span>{/if}
+              </span>
+            </span>
+          </a>
+        {/each}
+      </div>
+    {/if}
+    {#if offline.length}
+      {#if live.length}<p class="section label">offline</p>{/if}
+      <ul class="list list--dense">
+        {#each offline as s (s.login)}
+          <li class="row streamer">
+            <img class="row__avatar row__avatar--small" src={s.avatar} alt="" />
+            <a class="row__main" href={url(s)} target="_blank" rel="noopener noreferrer">
               <span class="row__title">{s.name}</span>
-              <span class="row__sub">{s.game ?? ""}{s.live && s.uptime !== undefined ? ` · ${duration(s.uptime)}` : ""}</span>
-              {#if s.title}<span class="row__sub row__sub--faint">{s.title}</span>{/if}
+              {#if s.title || s.game}
+                <span class="row__sub row__sub--faint">{[s.game, s.title].filter(Boolean).join(" · ")}</span>
+              {/if}
             </a>
-            {#if s.live}
-              <span class="badge badge--live">{compactNumber(s.viewers ?? 0)}</span>
-            {:else}
-              <span class="row__end">offline</span>
-            {/if}
+            <span class="row__end">offline</span>
           </li>
         {/each}
       </ul>

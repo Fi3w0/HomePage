@@ -9,9 +9,9 @@ import { bool, num, type Provider } from "./types.ts";
 
 const MIN = 60_000;
 
-/** A flat SVG tile as a data URL, standing in for avatars and album art. */
-function tile(label: string, from: string, to: string): string {
-  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${from}"/><stop offset="1" stop-color="${to}"/></linearGradient></defs><rect width="64" height="64" fill="url(#g)"/><text x="32" y="41" font-family="monospace" font-size="24" font-weight="700" fill="#fff" text-anchor="middle">${label}</text></svg>`;
+/** A flat SVG tile as a data URL, standing in for avatars, album art and stream previews. */
+function tile(label: string, from: string, to: string, w = 64, h = 64): string {
+  const svg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${from}"/><stop offset="1" stop-color="${to}"/></linearGradient></defs><rect width="${w}" height="${h}" fill="url(#g)"/><text x="${w / 2}" y="${h / 2 + 9}" font-family="monospace" font-size="24" font-weight="700" fill="#fff" text-anchor="middle">${label}</text></svg>`;
   return `data:image/svg+xml,${encodeURIComponent(svg)}`;
 }
 
@@ -32,6 +32,7 @@ const STREAMERS: Streamer[] = [
     title: "first dive into the deep biome, no spoilers",
     viewers: 4210,
     uptime: 134,
+    preview: tile("live", "#0e7490", "#0b1324", 160, 90),
   },
   {
     login: "kelpcode",
@@ -42,6 +43,7 @@ const STREAMERS: Streamer[] = [
     title: "writing a wayland compositor in rust, day 41",
     viewers: 318,
     uptime: 47,
+    preview: tile("live", "#15803d", "#0b1324", 160, 90),
   },
   {
     login: "ember_vent",

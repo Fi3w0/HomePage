@@ -4,6 +4,7 @@ import { createWidget } from "./widgets.ts";
 
 // The v1 layout on a 12-column grid: header rows, then the three primary cards,
 // home operations beside live channels, then the game shelf and reading desk.
+// Live channels is shorter than in v1 so the news cards sit right under it.
 export const V1_LAYOUT: {
   type: string;
   x: number;
@@ -20,16 +21,16 @@ export const V1_LAYOUT: {
   { type: "discord", x: 8, y: 4, w: 4, h: 6 },
   { type: "minecraft", x: 0, y: 10, w: 6, h: 4 },
   { type: "docker", x: 0, y: 14, w: 6, h: 7 },
-  { type: "twitch", x: 6, y: 10, w: 6, h: 11 },
+  { type: "twitch", x: 6, y: 10, w: 6, h: 8 },
   { type: "steam", x: 0, y: 21, w: 6, h: 5 },
-  { type: "news", x: 6, y: 21, w: 6, h: 5 },
+  { type: "news", x: 6, y: 18, w: 6, h: 6 },
   { type: "wishlist", x: 0, y: 26, w: 6, h: 5 },
   {
     type: "news",
     x: 6,
-    y: 26,
+    y: 24,
     w: 6,
-    h: 5,
+    h: 7,
     options: {
       title: "games",
       hn: false,

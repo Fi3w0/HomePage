@@ -3,6 +3,7 @@ import { cpuPercent, shortUptime } from "./docker.ts";
 import { level, summarize } from "./github.ts";
 import { toTrack } from "./lastfm.ts";
 import { decode, parseFeed } from "./news.ts";
+import { previewUrl } from "./twitch.ts";
 import { httpError } from "./types.ts";
 import { toItem } from "./wishlist.ts";
 
@@ -98,4 +99,12 @@ test("http errors are typed", () => {
   expect(httpError("X", 403).kind).toBe("auth");
   expect(httpError("X", 404).kind).toBe("config");
   expect(httpError("X", 500).kind).toBe("upstream");
+});
+
+test("twitch preview url fills the size template", () => {
+  const t = "https://static-cdn.jtvnw.net/previews-ttv/live_user_kelp-{width}x{height}.jpg";
+  expect(previewUrl(t, 600_000)).toBe(
+    "https://static-cdn.jtvnw.net/previews-ttv/live_user_kelp-640x360.jpg?t=2",
+  );
+  expect(previewUrl("http://evil/x.jpg")).toBeUndefined();
 });

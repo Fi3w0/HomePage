@@ -1,0 +1,81 @@
+/* Live now: live channels as preview tiles, two per row; offline as compact rows. */
+.row__avatar--small {
+  width: 1.8em;
+  height: 1.8em;
+}
+.streamer .row__avatar {
+  filter: grayscale(1);
+  opacity: 0.55;
+}
+.streamer .row__title {
+  color: var(--muted);
+}
+.streams {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--step);
+  flex-shrink: 0;
+}
+.stream {
+  display: flex;
+  flex-direction: column;
+  gap: calc(var(--step) * 0.75);
+  min-width: 0;
+}
+.stream__preview {
+  position: relative;
+  aspect-ratio: 16 / 9;
+  overflow: hidden;
+  border-radius: var(--r-control);
+  background: var(--raised);
+  border: var(--border-width) solid var(--line);
+  transition: border-color var(--dur) var(--ease);
+}
+.stream:hover .stream__preview {
+  border-color: var(--accent);
+}
+.stream__preview img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+.stream__viewers,
+.stream__uptime {
+  position: absolute;
+  top: calc(var(--step) / 2);
+  background: color-mix(in srgb, var(--crust) 80%, transparent);
+}
+.stream__viewers {
+  left: calc(var(--step) / 2);
+}
+.stream__uptime {
+  right: calc(var(--step) / 2);
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  color: var(--text);
+  padding: 0.35em 0.6em;
+  border-radius: var(--r-chip);
+}
+.stream__info {
+  display: flex;
+  align-items: center;
+  gap: var(--step);
+  min-width: 0;
+}
+.stream:hover .row__title {
+  color: var(--accent);
+}
+
+/* One live channel: the preview takes half the width, the details sit beside it. */
+.streams[data-count="1"] .stream {
+  grid-column: 1 / -1;
+  flex-direction: row;
+  align-items: center;
+}
+.streams[data-count="1"] .stream__preview {
+  flex: 0 0 50%;
+}
+.streams[data-count="1"] .stream__info {
+  flex: 1;
+}
+

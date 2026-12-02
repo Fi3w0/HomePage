@@ -33,6 +33,13 @@ async function helix<T>(ctx: ProviderContext, path: string, bearer: string): Pro
   return res.data ?? [];
 }
 
+/** Fills Twitch's `{width}x{height}` template; the bucket makes browsers refetch every 5 minutes. */
+export function previewUrl(template: string, now = Date.now()): string | undefined {
+  if (!template.startsWith("https://")) return undefined;
+  const url = template.replace("{width}", "640").replace("{height}", "360");
+  return `${url}${url.includes("?") ? "&" : "?"}t=${Math.floor(now / 300_000)}`;
+}
+
 const qs = (key: string, values: string[]) => values.map((v) => `${key}=${encodeURIComponent(v)}`).join("&");
 
 export const twitch: Provider<Streamer[]> = {
@@ -62,6 +69,7 @@ export const twitch: Provider<Streamer[]> = {
         title?: string;
         viewer_count?: number;
         started_at: string;
+        thumbnail_url?: string;
       }>(ctx, `/streams?${qs("user_login", channels)}`, bearer),
     ]);
     const showOffline = bool(options, "offline", true);
@@ -91,6 +99,7 @@ export const twitch: Provider<Streamer[]> = {
           title: stream.title || undefined,
           viewers: stream.viewer_count,
           uptime: Math.max(0, Math.round((Date.now() - Date.parse(stream.started_at)) / 60_000)),
+          preview: stream.thumbnail_url ? previewUrl(stream.thumbnail_url) : undefined,
         });
       } else if (showOffline) {
         const info = channelInfo.find((c) => c.broadcaster_login.toLowerCase() === login);

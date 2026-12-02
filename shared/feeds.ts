@@ -108,6 +108,8 @@ export interface Streamer {
   viewers?: number;
   /** Minutes since the stream started. */
   uptime?: number;
+  /** Live preview image (640x360), only while live. */
+  preview?: string;
 }
 
 export interface SteamGame {
