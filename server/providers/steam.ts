@@ -1,5 +1,6 @@
 import type { SteamGame, SteamRecent } from "../../shared/feeds.ts";
 import type { Env } from "../env.ts";
+import { storeInfo } from "./steam-store.ts";
 import { bool, getJson, num, type Provider, type ProviderContext, ProviderError } from "./types.ts";
 
 interface OwnedGame {
@@ -15,16 +16,41 @@ export const storeUrl = (appid: number) => `https://store.steampowered.com/app/$
 
 const hours = (minutes: number) => Math.round((minutes / 60) * 10) / 10;
 
-export function toGame(g: OwnedGame): SteamGame {
+export function toGame(g: OwnedGame, header?: string): SteamGame {
   return {
     appid: g.appid,
     name: g.name ?? `App ${g.appid}`,
     hours2w: g.playtime_2weeks ? hours(g.playtime_2weeks) : null,
     hoursTotal: hours(g.playtime_forever ?? 0),
     lastPlayed: g.rtime_last_played ?? 0,
-    cover: cover(g.appid),
+    cover: header ?? cover(g.appid),
     url: storeUrl(g.appid),
   };
+}
+
+/**
+ * Walks the played games newest first and keeps `count` of them, asking the store
+ * about each so adult-only games can step aside for the next one. Looks at most
+ * three times `count` games, so a long run of hidden ones cannot cost a whole library.
+ */
+export async function pickGames(
+  ctx: ProviderContext,
+  played: OwnedGame[],
+  count: number,
+  hideAdult: boolean,
+): Promise<SteamGame[]> {
+  const games: SteamGame[] = [];
+  const pool = played.slice(0, count * 3);
+  for (let i = 0; i < pool.length && games.length < count; i += count) {
+    const batch = pool.slice(i, i + count);
+    const infos = await Promise.all(batch.map((g) => storeInfo(ctx, g.appid)));
+    batch.forEach((g, j) => {
+      const info = infos[j];
+      if (games.length >= count || (hideAdult && info?.adult)) return;
+      games.push(toGame(g, info?.header));
+    });
+  }
+  return games;
 }
 
 export const steamRequires = (env: Env) =>
@@ -68,11 +94,10 @@ export const steam: Provider<SteamRecent> = {
     })) as { response?: { games?: OwnedGame[] } };
     const library = owned.response?.games;
     if (!library) throw new ProviderError("config", "Steam profile game details are private");
-    const games = library
+    const played = library
       .filter((g) => (g.rtime_last_played ?? 0) > 0 && (g.playtime_forever ?? 0) > 0)
-      .sort((a, b) => (b.rtime_last_played ?? 0) - (a.rtime_last_played ?? 0))
-      .slice(0, count)
-      .map(toGame);
+      .sort((a, b) => (b.rtime_last_played ?? 0) - (a.rtime_last_played ?? 0));
+    const games = await pickGames(ctx, played, count, bool(options, "hideAdult", true));
     const top = games[0];
     const achievement =
       top && bool(options, "achievement", true) ? await lastAchievement(ctx, top.appid) : undefined;

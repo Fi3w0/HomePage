@@ -218,7 +218,11 @@ export const WIDGET_TYPES: readonly WidgetType[] = [
     provider: "steam",
     size: { w: 6, h: 7 },
     minSize: { w: 2, h: 3 },
-    options: [number("count", "Games", 10, 1, 25), toggle("achievement", "Last achievement", true)],
+    options: [
+      number("count", "Games", 10, 1, 25),
+      toggle("achievement", "Last achievement", true),
+      toggle("hideAdult", "Hide adult-only games", true),
+    ],
   },
   {
     type: "wishlist",
