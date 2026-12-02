@@ -244,6 +244,19 @@ export const WIDGET_TYPES: readonly WidgetType[] = [
     options: [number("count", "Games", 10, 1, 15), toggle("salesOnly", "Only discounted", false)],
   },
   {
+    type: "freegames",
+    label: "Free games",
+    provider: "freegames",
+    size: { w: 6, h: 4 },
+    minSize: { w: 2, h: 2 },
+    options: [
+      toggle("steam", "Steam", true, "Games 100% off on Steam, free to keep"),
+      toggle("epic", "Epic Games", true, "Epic's weekly free games"),
+      toggle("gog", "GOG", true, "Games discounted to free on GOG"),
+      toggle("upcoming", "Show what's next", true, "Free games a store has announced for later (Epic does)"),
+    ],
+  },
+  {
     type: "news",
     label: "News",
     provider: "news",

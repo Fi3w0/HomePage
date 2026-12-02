@@ -10,6 +10,7 @@ import {
   hueOf,
   hues,
   longDate,
+  until,
 } from "./format.ts";
 
 const MIN = 60_000;
@@ -51,4 +52,15 @@ test("week change and stable hues", () => {
   expect(hueOf("Terraria")).toBeLessThan(5);
   const h = hues(["Terraria", "IntelliJ IDEA", "Spotify", "Deadlock", "Minecraft"]);
   expect(new Set(h.values()).size).toBe(5);
+});
+
+test("until", () => {
+  const now = 1_000 * 86_400_000;
+  expect([-5, 0, 30, 26 * 60, 9 * 1440].map((m) => until(now + m * MIN, now))).toEqual([
+    "now",
+    "now",
+    "30m",
+    "1d",
+    "1w",
+  ]);
 });

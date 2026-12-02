@@ -212,6 +212,28 @@ export interface WishlistData {
 export interface NewsData {
   items: NewsItem[];
 }
+
+export type FreeGameStore = "steam" | "epic" | "gog";
+
+export interface FreeGame {
+  store: FreeGameStore;
+  /** Unique within its store. */
+  id: string;
+  name: string;
+  cover: string;
+  url: string;
+  /** Usual price, when the store says. */
+  worth: string | null;
+  /** When the free window opens and closes, ms since epoch; null when the store doesn't say. */
+  start: number | null;
+  end: number | null;
+  /** Not free yet: the store announced it for later. */
+  upcoming: boolean;
+}
+
+export interface FreeGamesData {
+  games: FreeGame[];
+}
 /** Feed data by provider id. */
 export interface FeedData {
   github: GithubActivity;
@@ -223,4 +245,5 @@ export interface FeedData {
   steam: SteamRecent;
   wishlist: WishlistData;
   news: NewsData;
+  freegames: FreeGamesData;
 }

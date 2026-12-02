@@ -1,4 +1,4 @@
-/* Small touches for list widgets: Steam, wishlist, news, notes. */
+/* Small touches for list widgets: Steam, wishlist, free games, news, notes. */
 .news__item {
   align-items: baseline;
 }
@@ -32,4 +32,25 @@
 .note__text {
   white-space: pre-wrap;
   color: var(--text);
+}
+
+.free__store {
+  flex-shrink: 0;
+  font-family: var(--font-mono);
+  font-size: var(--fs-xs);
+  color: var(--muted);
+  text-transform: uppercase;
+  letter-spacing: var(--tracking-label);
+}
+.free__when {
+  min-width: 5.5em;
+  text-align: right;
+}
+/* Announced, not free yet: faint text, greyed cover. */
+.row[data-upcoming="true"] .row__title,
+.row[data-upcoming="true"] .free__store {
+  color: var(--faint);
+}
+.row[data-upcoming="true"] .row__cover {
+  filter: grayscale(1);
 }

@@ -15,6 +15,11 @@ export function ago(at: number, now = Date.now()): string {
   return `${Math.floor(d / 30)}mo`;
 }
 
+/** The same short form for a time ahead: "5m", "3h", "2d", "3w"; "now" once it has passed. */
+export function until(at: number, now = Date.now()): string {
+  return ago(now - (at - now), now);
+}
+
 /** "45m", "2h", "2h 14m". */
 export function duration(minutes: number): string {
   const v = Math.max(0, Math.round(minutes));

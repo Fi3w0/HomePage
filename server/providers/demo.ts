@@ -1,6 +1,8 @@
 import type {
   DiscordMemory,
   FeedData,
+  FreeGame,
+  FreeGameStore,
   MusicMemory,
   NewsItem,
   Streamer,
@@ -292,6 +294,37 @@ const FIXTURES: { [K in keyof FeedData]: (options: WidgetOptions) => FeedData[K]
     return { items: items.slice(0, num(o, "count", 10)) };
   },
   news: (o) => ({ items: newsItems(o) }),
+  freegames: (o) => {
+    const day = 86_400_000;
+    const now = Date.now();
+    const game = (
+      store: FreeGameStore,
+      name: string,
+      worth: string,
+      color: string,
+      end: number | null,
+      upcoming = false,
+    ): FreeGame => ({
+      store,
+      id: name,
+      name,
+      cover: tile(name.slice(0, 1), color, "#0b1324", 120, 45),
+      url: "https://example.com/",
+      worth,
+      start: upcoming ? now + 1 * day : null,
+      end,
+      upcoming,
+    });
+    const games = [
+      game("steam", "Lantern Depths", "$14.99", "#0e7490", null),
+      game("epic", "Kelp Forest Tactics", "$19.99", "#334155", now + 1.2 * day),
+      game("gog", "Pressure Hull", "$9.99", "#7c2d12", null),
+      game("epic", "Hadal Zone", "$24.99", "#1e3a8a", now + 8 * day, true),
+    ];
+    return {
+      games: games.filter((g) => bool(o, g.store, true) && (bool(o, "upcoming", true) || !g.upcoming)),
+    };
+  },
 };
 
 function demoMusicMemory(): MusicMemory {

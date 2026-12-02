@@ -1,6 +1,7 @@
 import Clock from "./Clock.svelte";
 import Discord from "./Discord.svelte";
 import Docker from "./Docker.svelte";
+import FreeGames from "./FreeGames.svelte";
 import Github from "./Github.svelte";
 import Links from "./Links.svelte";
 import Minecraft from "./Minecraft.svelte";
@@ -26,6 +27,7 @@ export const WIDGETS: Record<string, WidgetComponent> = {
   twitch: Twitch,
   steam: Steam,
   wishlist: Wishlist,
+  freegames: FreeGames,
   news: News,
   note: Note,
 };
