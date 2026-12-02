@@ -13,6 +13,8 @@ export interface Env {
   demo: boolean;
   /** Extra origins allowed to make writes, besides the request's own host. */
   allowedOrigins: string[];
+  /** Extension pages allowed to show the board in a frame (the companion extension's embed mode). */
+  embedOrigins: string[];
   dockerSocket: string;
   github: { token: string; user: string };
   /** Fallback ListenBrainz user for music widgets without one. */
@@ -32,6 +34,16 @@ const list = (value: string | undefined) =>
     .map((s) => s.trim())
     .filter(Boolean);
 
+// A Chrome extension ID is 32 letters a to p; Firefox gives each install a UUID.
+const EXTENSION_ORIGIN =
+  /^(chrome-extension:\/\/[a-p]{32}|moz-extension:\/\/[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12})$/;
+
+/** Only exact extension origins: anything else would let other sites frame the board. */
+export const embedOrigins = (value: string | undefined) =>
+  list(value)
+    .map((o) => o.replace(/\/+$/, "").toLowerCase())
+    .filter((o) => EXTENSION_ORIGIN.test(o));
+
 export function readEnv(src: Source = process.env): Env {
   const s = (key: string, fallback = "") => src[key]?.trim() || fallback;
   return {
@@ -48,6 +60,7 @@ export function readEnv(src: Source = process.env): Env {
     },
     demo: s("DEMO") === "1",
     allowedOrigins: list(src.ALLOWED_ORIGINS),
+    embedOrigins: embedOrigins(src.HOME_EMBED_ORIGINS),
     dockerSocket: s("DOCKER_SOCKET", "/var/run/docker.sock"),
     github: { token: s("GITHUB_TOKEN"), user: s("GITHUB_USER") },
     listenbrainz: { user: s("LISTENBRAINZ_USER") },

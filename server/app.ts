@@ -27,11 +27,13 @@ export function createApp(deps: Deps): Hono {
         imgSrc: ["'self'", "data:", "https:"],
         fontSrc: ["'self'", "data:"],
         connectSrc: ["'self'"],
-        // Same-site only: the settings app previews the board in a frame.
-        frameAncestors: ["'self'"],
+        // Same-site, plus the companion extension's new tab page when HOME_EMBED_ORIGINS lists it.
+        frameAncestors: ["'self'", ...deps.env.embedOrigins],
         baseUri: ["'none'"],
         formAction: ["'self'", "https:"],
       },
+      // X-Frame-Options can't name an extension; browsers follow frame-ancestors when both are sent.
+      xFrameOptions: deps.env.embedOrigins.length ? false : "SAMEORIGIN",
       referrerPolicy: "no-referrer",
       permissionsPolicy: { camera: [], microphone: [], geolocation: [] },
     }),

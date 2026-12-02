@@ -19,6 +19,7 @@ Keys stay on the server. The browser never receives them.
 | `WEB_DIR` | `web/dist` | Folder with the built web app. The Docker image sets it; you won't need it. |
 | `DEMO` | off | `1` makes every widget show sample data instead of real feeds. Development and screenshots only. |
 | `ALLOWED_ORIGINS` | empty | Extra origins allowed to save changes, comma-separated, like `https://home.example.com`. Saving always works from the page's own host, so most setups leave this empty. |
+| `HOME_EMBED_ORIGINS` | empty | Extension pages allowed to show the board in a frame, comma-separated: `chrome-extension://<id>` or `moz-extension://<uuid>`. Only for the [browser extension](extension.md)'s embed mode. Anything that isn't an extension origin is ignored. |
 
 ## Admin sign-in
 

@@ -17,11 +17,12 @@ beforeAll(async () => {
   hash = await Bun.password.hash(PASSWORD, { algorithm: "argon2id", memoryCost: 4096, timeCost: 2 });
 });
 
-function setup(withPassword = true): { app: Hono; db: Db } {
+function setup(withPassword = true, extra: Record<string, string> = {}): { app: Hono; db: Db } {
   const env = readEnv({
     HOME_ADMIN_PASSWORD_HASH: withPassword ? hash : "",
     WEB_DIR: "/nonexistent",
     DOCKER_SOCKET: "/nonexistent.sock",
+    ...extra,
   });
   const db = openDb(":memory:");
   seed(db);
@@ -105,6 +106,19 @@ describe("visitors", () => {
     const res = await req(app, "/api/state");
     expect(res.headers.get("content-security-policy")).toContain("frame-ancestors 'self'");
     expect(res.headers.get("x-content-type-options")).toBe("nosniff");
+    expect(res.headers.get("x-frame-options")).toBe("SAMEORIGIN");
+  });
+
+  test("HOME_EMBED_ORIGINS lets the extension frame the board, and nothing else", async () => {
+    const ext = "chrome-extension://jannhkfcjpmopaokpgkecohlphgbfpfl";
+    const fox = "moz-extension://0b6c8f6e-1d2a-4b3c-9d4e-5f6a7b8c9d0e";
+    const { app } = setup(true, { HOME_EMBED_ORIGINS: `${ext}, ${fox}/, https://evil.example, *` });
+    const res = await req(app, "/api/state");
+    const csp = res.headers.get("content-security-policy") ?? "";
+    expect(csp).toContain(`frame-ancestors 'self' ${ext} ${fox};`);
+    expect(csp).not.toContain("evil");
+    // X-Frame-Options can't name an extension, so it goes; frame-ancestors still guards.
+    expect(res.headers.get("x-frame-options")).toBeNull();
   });
 });
 
