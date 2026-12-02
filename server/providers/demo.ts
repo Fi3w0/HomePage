@@ -149,7 +149,7 @@ const FIXTURES: { [K in keyof FeedData]: (options: WidgetOptions) => FeedData[K]
         at: new Date(Date.now() - (ago as number) * MIN).toISOString(),
       })),
   }),
-  lastfm: (o) => ({
+  listenbrainz: (o) => ({
     user: "fiw",
     now: {
       song: "Abyssal Plain",

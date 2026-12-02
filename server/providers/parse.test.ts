@@ -1,7 +1,7 @@
 import { describe, expect, test } from "bun:test";
 import { cpuPercent, shortUptime } from "./docker.ts";
 import { level, summarize } from "./github.ts";
-import { toTrack } from "./lastfm.ts";
+import { toTrack } from "./listenbrainz.ts";
 import { decode, parseFeed } from "./news.ts";
 import { previewUrl } from "./twitch.ts";
 import { httpError } from "./types.ts";
@@ -27,19 +27,46 @@ describe("github", () => {
   });
 });
 
-describe("lastfm", () => {
-  test("drops the blank placeholder art", () => {
-    const t = toTrack({
-      name: "Song",
-      artist: { "#text": "Artist" },
-      image: [{ size: "extralarge", "#text": "https://x/2a96cbd8b46e442fc41c2b86b821562f.png" }],
-      date: { uts: "0" },
+describe("listenbrainz", () => {
+  // Shape from a real /1/user/<name>/listens answer (trimmed).
+  const listen = {
+    listened_at: 1771414109,
+    track_metadata: {
+      artist_name: "Röyksopp",
+      track_name: "Some Resolve",
+      release_name: "Profound Mysteries",
+      additional_info: { submission_client: "navidrome" },
+      mbid_mapping: {
+        caa_id: 32916450708,
+        caa_release_mbid: "f1418001-7f1e-46af-bfdb-95faeded8841",
+        recording_mbid: "30d08f4c-d825-4ae1-b79c-44242cddd7c0",
+        url_rels: [
+          { type: "free streaming", url: "https://www.deezer.com/track/1787299817" },
+          { type: "free streaming", url: "https://open.spotify.com/track/7H7RaiZoTNPwjNLygV4fXQ" },
+        ],
+      },
+    },
+  };
+
+  test("cover art from the Cover Art Archive and a Spotify link", () => {
+    expect(toTrack(listen)).toEqual({
+      song: "Some Resolve",
+      artist: "Röyksopp",
+      album: "Profound Mysteries",
+      art: "https://coverartarchive.org/release/f1418001-7f1e-46af-bfdb-95faeded8841/32916450708-500.jpg",
+      url: "https://open.spotify.com/track/7H7RaiZoTNPwjNLygV4fXQ",
+      playedAt: "2026-02-18T11:28:29.000Z",
     });
-    expect(t).toMatchObject({
+  });
+
+  test("now playing has no mapping: no art (looked up later), no time", () => {
+    expect(toTrack({ track_metadata: { track_name: "Song", artist_name: "Artist" } })).toEqual({
       song: "Song",
       artist: "Artist",
+      album: "",
       art: "",
-      playedAt: "1970-01-01T00:00:00.000Z",
+      url: undefined,
+      playedAt: undefined,
     });
   });
 });

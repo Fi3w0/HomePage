@@ -158,12 +158,12 @@ export const WIDGET_TYPES: readonly WidgetType[] = [
   },
   {
     type: "music",
-    label: "Music (Last.fm)",
-    provider: "lastfm",
+    label: "Music (ListenBrainz)",
+    provider: "listenbrainz",
     size: { w: 4, h: 6 },
     minSize: { w: 2, h: 2 },
     options: [
-      text("user", "Last.fm user", "", ENV_FALLBACK, 64),
+      text("user", "ListenBrainz user", "", ENV_FALLBACK, 64),
       number("recent", "Recent tracks", 4, 0, 10),
     ],
   },

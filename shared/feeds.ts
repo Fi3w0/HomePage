@@ -156,7 +156,7 @@ export interface NewsData {
 /** Feed data by provider id. */
 export interface FeedData {
   github: GithubActivity;
-  lastfm: MusicData;
+  listenbrainz: MusicData;
   discord: DiscordPresence;
   docker: DockerData;
   minecraft: McStatus;

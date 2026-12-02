@@ -15,7 +15,8 @@ export interface Env {
   allowedOrigins: string[];
   dockerSocket: string;
   github: { token: string; user: string };
-  lastfm: { key: string; user: string };
+  /** Fallback ListenBrainz user for music widgets without one. */
+  listenbrainz: { user: string };
   discord: { presenceUrl: string; userId: string };
   twitch: { clientId: string; clientSecret: string; channels: string[] };
   steam: { key: string; id: string };
@@ -49,7 +50,7 @@ export function readEnv(src: Source = process.env): Env {
     allowedOrigins: list(src.ALLOWED_ORIGINS),
     dockerSocket: s("DOCKER_SOCKET", "/var/run/docker.sock"),
     github: { token: s("GITHUB_TOKEN"), user: s("GITHUB_USER") },
-    lastfm: { key: s("LASTFM_API_KEY"), user: s("LASTFM_USER") },
+    listenbrainz: { user: s("LISTENBRAINZ_USER") },
     discord: { presenceUrl: s("DISCORD_PRESENCE_URL"), userId: s("DISCORD_USER_ID") },
     twitch: {
       clientId: s("TWITCH_CLIENT_ID"),

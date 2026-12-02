@@ -8,7 +8,7 @@
   let { feed }: WidgetProps = $props();
 </script>
 
-<Card title="now playing" meta="last.fm" {feed}>
+<Card title="now playing" meta="listenbrainz" {feed}>
   {#snippet badges(d: MusicData)}
     {#if d.now}<span class="badge badge--live">live</span>{/if}
   {/snippet}
