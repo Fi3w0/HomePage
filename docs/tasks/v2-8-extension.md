@@ -34,3 +34,9 @@ Out: store listings and signing (needs Fiw's accounts); suggestions for visitors
 ## Fix (2026-12-02)
 
 - Embed mode in Firefox: "Sign in with Discord" loaded discord.com inside the frame, which Discord refuses. The board now detects the extension's frame (`web/src/lib/frame.ts`): plain links get `<base target="_top">` and searches open with `window.open(url, "_top")`. Verified in headless Firefox: a quicklink and a search both replace the whole tab.
+
+## CI and releases (2026-12-02)
+
+- Fiw: checks on every push, and extension releases from a version tag (`ext-v*`). No homelab deploy from Actions.
+- `.github/workflows/check.yml` runs scripts/check. `.github/workflows/extension.yml` builds with `EXT_VERSION` from the tag, signs Firefox unlisted with `web-ext sign` (secrets `AMO_JWT_ISSUER`, `AMO_JWT_SECRET`), and attaches the .xpi and the Chrome zip to a release.
+- The page HTML now goes out with `Cache-Control: no-cache`, so a deploy reaches open tabs and the embed right away (Fiw saw github.com refuse the frame after the fix was live; likely an old cached page).

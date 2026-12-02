@@ -88,7 +88,7 @@ Reads are open. Every write under `/api`, except signing in and out, needs a sig
 scripts/check
 ```
 
-Runs, in order: Biome (format and lint), `tsc`, `svelte-check`, `bun test`, the web build, the server build and the extension build. It exits with code 2 on the first failure. Run it before every commit.
+Runs, in order: Biome (format and lint), `tsc`, `svelte-check`, `bun test`, the web build, the server build and the extension build. It exits with code 2 on the first failure. Run it before every commit. GitHub Actions runs it too, on every push to main and every pull request (`.github/workflows/check.yml`).
 
 Tests are `*.test.ts` files next to the code they test, run with `bun test`. Bun can't load `.svelte` files, so test logic in plain `.ts` modules (`web/src/lib/`, `web/src/editor/`) and keep components thin.
 

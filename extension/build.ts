@@ -5,7 +5,13 @@
 // Load extension/dist/chrome unpacked in chrome://extensions, or run Firefox
 // with `bunx web-ext run --source-dir extension/dist/firefox`. See docs/extension.md.
 
-const VERSION = "0.1.0";
+// Release builds take the version from the tag (ext-v0.2.0 gives 0.2.0): Mozilla
+// signs each version only once.
+const VERSION = process.env.EXT_VERSION || "0.1.0";
+if (!/^\d+(\.\d+){0,3}$/.test(VERSION)) {
+  console.error(`EXT_VERSION must look like 1.2.3, not "${VERSION}"`);
+  process.exit(1);
+}
 const ROOT = import.meta.dir;
 const SRC = `${ROOT}/src`;
 const DIST = `${ROOT}/dist`;

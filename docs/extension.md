@@ -25,7 +25,9 @@ That writes `extension/dist/chrome/` and `extension/dist/firefox/`, plus a zip o
 
 **Chrome and other Chromium browsers.** Open `chrome://extensions`, turn on Developer mode, choose "Load unpacked" and pick `extension/dist/chrome`. The extension ID is always `jannhkfcjpmopaokpgkecohlphgbfpfl`, wherever the folder lives.
 
-**Firefox.** Firefox keeps only signed extensions after a restart. Sign it once, unlisted, through Mozilla (free, and nothing gets published):
+**Releases.** Pushing a tag like `ext-v0.2.0` makes GitHub Actions build both versions, have Mozilla sign the Firefox one and attach both to a GitHub release: install the `.xpi` in Firefox, or unzip the Chrome one and load it unpacked. The tag sets the version, and Mozilla signs each version once, so every release needs a new number. It needs two repository secrets, `AMO_JWT_ISSUER` and `AMO_JWT_SECRET`, from addons.mozilla.org under Developer Hub, "Manage API Keys".
+
+**Firefox by hand.** Firefox keeps only signed extensions after a restart. Sign it once, unlisted, through Mozilla (free, and nothing gets published):
 
 ```sh
 bunx web-ext sign --channel=unlisted --source-dir extension/dist/firefox \

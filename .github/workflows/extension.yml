@@ -1,0 +1,48 @@
+# Releases the companion extension when a tag like ext-v0.2.0 is pushed:
+#   git tag ext-v0.2.0 && git push origin ext-v0.2.0
+# Builds both versions, has Mozilla sign the Firefox one (unlisted: signed, not
+# published), and attaches the .xpi and the Chrome zip to a GitHub release.
+# Needs the repository secrets AMO_JWT_ISSUER and AMO_JWT_SECRET (Mozilla API keys).
+name: extension
+
+on:
+  push:
+    tags: ["ext-v*"]
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v7
+      - uses: oven-sh/setup-bun@v2
+        with:
+          bun-version: 1.4.5
+      - run: bun install --frozen-lockfile
+      - run: scripts/check
+
+      - name: Build
+        run: EXT_VERSION="${GITHUB_REF_NAME#ext-v}" bun extension/build.ts
+
+      - name: Sign for Firefox
+        env:
+          WEB_EXT_API_KEY: ${{ secrets.AMO_JWT_ISSUER }}
+          WEB_EXT_API_SECRET: ${{ secrets.AMO_JWT_SECRET }}
+        run: |
+          bunx web-ext@10.8.0 sign --channel=unlisted \
+            --source-dir extension/dist/firefox --artifacts-dir signed \
+            --approval-timeout 1200000
+
+      - name: Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          version="${GITHUB_REF_NAME#ext-v}"
+          cp signed/*.xpi "homepage-firefox-$version.xpi"
+          gh release create "$GITHUB_REF_NAME" \
+            "homepage-firefox-$version.xpi" "extension/dist/homepage-chrome-$version.zip" \
+            --title "Extension $version" \
+            --notes "Firefox: open the .xpi in Firefox to install. Chrome and other Chromium browsers: unzip, then Load unpacked in chrome://extensions. Setup: docs/extension.md."
