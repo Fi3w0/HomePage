@@ -34,8 +34,8 @@ describe("tile", () => {
     expect(at(out, "steam")).toEqual([0, 16, 6, 10]);
     expect(at(out, "wishlist")).toEqual([0, 26, 6, 7]);
     // The right column doesn't move.
-    expect(at(out, "twitch")).toEqual([6, 10, 6, 8]);
-    expect(at(out, "games")).toEqual([6, 24, 6, 9]);
+    expect(at(out, "twitch")).toEqual([6, 10, 6, 6]);
+    expect(at(out, "games")).toEqual([6, 22, 6, 11]);
   });
 
   test("the board keeps its height and no cells overlap", () => {

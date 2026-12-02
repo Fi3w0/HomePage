@@ -205,7 +205,7 @@ export const WIDGET_TYPES: readonly WidgetType[] = [
     type: "twitch",
     label: "Twitch",
     provider: "twitch",
-    size: { w: 6, h: 10 },
+    size: { w: 6, h: 6 },
     minSize: { w: 2, h: 2 },
     options: [
       list("channels", "Channels", [], ENV_FALLBACK, 100),
