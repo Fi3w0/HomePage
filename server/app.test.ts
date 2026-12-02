@@ -318,6 +318,8 @@ test("app routes load the web app with an absolute web dir, as in the Docker ima
     const html = await res.text();
     expect(html).toContain("<title>app</title>");
     expect(html).not.toContain('data-status="404"');
+    // A deploy must reach open browsers: the page is revalidated every time.
+    expect(res.headers.get("cache-control")).toBe("no-cache");
   }
   // Unknown pages, missing boards and missing files: the app's 404 page, with a 404 status.
   for (const path of ["/nope", "/b/missing", "/b/home/extra", "/favicon.png", "/assets/gone.js"]) {

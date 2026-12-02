@@ -23,13 +23,24 @@ export function staticRoutes(app: Hono, { env, db }: Deps) {
       onFound: (_path, c) => c.header("Cache-Control", "public, max-age=31536000, immutable"),
     }),
   );
-  app.use("*", serveStatic({ root: env.webDir }));
+  // The page itself is checked on every load, so a deploy reaches open browsers and
+  // the extension's new tab at once; the hashed assets above stay cached.
+  app.use(
+    "*",
+    serveStatic({
+      root: env.webDir,
+      onFound: (path, c) => {
+        if (path.endsWith(".html")) c.header("Cache-Control", "no-cache");
+      },
+    }),
+  );
   const index = readFileSync(join(env.webDir, "index.html"), "utf8");
   const missing = index.replace("<html", '<html data-status="404"');
   app.get("*", (c) => {
     const path = c.req.path;
     const board = boardFromPath(path);
     const found = isAppPath(path) && (board === null || getBoard(db, board) !== null);
+    c.header("Cache-Control", "no-cache");
     return found ? c.html(index) : c.html(missing, 404);
   });
 }
