@@ -1,6 +1,6 @@
 # v2 fronts and theme editor
 
-Status: in progress
+Status: done, waiting for Fiw's look review
 Updated: 2026-12-02
 
 Goal: four built-in fronts (Abyssal, Night console, Terminal, Ambient glass), each a token set plus its own widget styling and background layers, and a theme editor that edits colors, fonts, radius, wallpaper and effects and saves custom fronts.
@@ -22,6 +22,7 @@ Out: new widgets.
 - Ambient glass without a wallpaper: a slow CSS aurora drawn from the palette (new `bg.style` choice `aurora`); a pasted image URL still wins.
 - Terminal goes full TUI: box-drawn panels with the title set into the frame, square, dense, scanlines.
 - Theme editor: the full Abyssal colours page this round.
+- Terminal dropped (Fiw didn't like its colours or style); replaced by Lumen, a new bioluminescent front (ink-blue, glowing card edges, sea-glass and pink accents, accent-coloured plankton). Night console stays as it was, checked for overlapping letters.
 
 ## Abyssal theme files (Fi3w0/Abyssal-Shell `themes/*.json`)
 
@@ -37,4 +38,8 @@ Out: new widgets.
 
 ## Result
 
--
+- Commits 1aa99b2..d22b267 on `v2`. `scripts/check` passes, 101 tests: hex and HSV round-trip, WCAG ratios, fix-contrast (reaches the target, keeps the hue, both directions), generated palettes complete and readable for every harmony and depth, Abyssal import (every field, clear errors) and export round-trip, front operations inverted and ids on create.
+- Fronts: Abyssal, Night console (real Fraunces now), Lumen, Ambient glass (aurora until a wallpaper is set). Clock text is capped by its widget's height (container units); measured in all four fronts: nothing spills past the widget, no clipped descenders, 14 px clear above search.
+- Theme editor (settings > look): Fronts & themes (cards painted in each front's own tokens, palettes, Save as, Import and Export of Abyssal files), Colours (list, SV square, H/S/V, hex, generate palette, contrast with Fix), Type & shape and Effects & layout generated from `shared/tokens.ts`, a reset per token and Restore page defaults, and the live board beside every page.
+- Headless Chrome: changing a colour on built-in Abyssal saved "Abyssal custom" and switched to it; undo removed it and went back to Abyssal; redo restored it; a palette applied to the copy; a second, signed-out browser loaded the saved theme.
+- Not done: Mono's exact colours (no `mono.json` in Fi3w0/Abyssal-Shell; import your file to replace the approximation).
