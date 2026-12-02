@@ -78,7 +78,11 @@ export function editRoutes(app: Hono, { db, changes }: Deps) {
 
   app.post("/api/fronts", async (c) => {
     const input = await body(c);
-    const front = input && createFront(db, input);
+    if (!input) return bad(c);
+    const frontId = chooseId(input.id);
+    if (!frontId) return bad(c, "bad_id");
+    if (getFront(db, frontId)) return taken(c);
+    const front = createFront(db, input, frontId);
     if (!front) return bad(c, "unknown_base");
     changes.emit(null);
     return c.json(front, 201);

@@ -21,6 +21,8 @@ function merge(first: Op, next: Op): Op | null {
     return { ...next, before: { ...next.before, ...first.before } };
   if (first.kind === "board" && next.kind === "board" && first.id === next.id)
     return { ...next, before: { ...next.before, ...first.before } };
+  if (first.kind === "front" && next.kind === "front" && first.id === next.id)
+    return { ...next, before: { ...next.before, ...first.before } };
   if (first.kind === "settings" && next.kind === "settings")
     return { ...next, before: { ...next.before, ...first.before } };
   return null;

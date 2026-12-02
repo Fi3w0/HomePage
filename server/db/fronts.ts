@@ -30,10 +30,10 @@ export function getFront(db: Db, id: string): Front | null {
   return r ? toFront(r) : null;
 }
 
-export function createFront(db: Db, input: Record<string, unknown>): Front | null {
+export function createFront(db: Db, input: Record<string, unknown>, id = newId()): Front | null {
   if (!isFrontBase(input.base)) return null;
   const front: Front = {
-    id: newId(),
+    id,
     name: cleanName(input.name, "my front"),
     base: input.base,
     tokens: cleanTokens(input.tokens),

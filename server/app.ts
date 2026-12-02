@@ -27,7 +27,8 @@ export function createApp(deps: Deps): Hono {
         imgSrc: ["'self'", "data:", "https:"],
         fontSrc: ["'self'", "data:"],
         connectSrc: ["'self'"],
-        frameAncestors: ["'none'"],
+        // Same-site only: the settings app previews the board in a frame.
+        frameAncestors: ["'self'"],
         baseUri: ["'none'"],
         formAction: ["'self'", "https:"],
       },

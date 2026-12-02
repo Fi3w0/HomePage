@@ -29,7 +29,13 @@
     );
   });
 
-  const front = $derived(app?.fronts.find((f) => f.id === app?.settings.activeFront) ?? app?.fronts[0]);
+  // ?front=<id> shows the board in another front without changing the setting (theme editor preview).
+  const previewFront = new URLSearchParams(location.search).get("front");
+  const front = $derived(
+    app?.fronts.find((f) => f.id === (previewFront ?? app?.settings.activeFront)) ??
+      app?.fronts.find((f) => f.id === app?.settings.activeFront) ??
+      app?.fronts[0],
+  );
   const tokens = $derived(front ? { ...resolveFront(front), ...(board?.tokens ?? {}) } : {});
 
   // The front paints the whole page, so its tokens go on <html>.

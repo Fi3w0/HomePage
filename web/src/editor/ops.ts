@@ -1,4 +1,5 @@
 import type { Board, Settings, State, Widget } from "../../../shared/api.ts";
+import type { Front } from "../../../shared/fronts.ts";
 
 // Every edit is an operation that carries what it changes from and to, so it
 // can be applied to the local state, sent to the server and inverted for undo.
@@ -13,6 +14,7 @@ export interface Box {
 
 export type WidgetPatch = Partial<Pick<Widget, "options" | "private" | "tokens">>;
 export type BoardPatch = Partial<Pick<Board, "name" | "sort">>;
+export type FrontPatch = Partial<Pick<Front, "name" | "tokens">>;
 
 export type Op =
   | { kind: "widget"; id: string; before: WidgetPatch; after: WidgetPatch }
@@ -22,7 +24,10 @@ export type Op =
   | { kind: "add"; widget: Widget }
   | { kind: "remove"; widget: Widget }
   | { kind: "addBoard"; board: Board }
-  | { kind: "removeBoard"; board: Board };
+  | { kind: "removeBoard"; board: Board }
+  | { kind: "front"; id: string; before: FrontPatch; after: FrontPatch }
+  | { kind: "addFront"; front: Front }
+  | { kind: "removeFront"; front: Front };
 
 export interface Request {
   method: "POST" | "PATCH" | "PUT" | "DELETE";
@@ -36,6 +41,7 @@ export function invert(op: Op): Op {
     case "board":
     case "settings":
     case "layout":
+    case "front":
       return { ...op, before: op.after, after: op.before } as Op;
     case "add":
       return { kind: "remove", widget: op.widget };
@@ -45,6 +51,10 @@ export function invert(op: Op): Op {
       return { kind: "removeBoard", board: op.board };
     case "removeBoard":
       return { kind: "addBoard", board: op.board };
+    case "addFront":
+      return { kind: "removeFront", front: op.front };
+    case "removeFront":
+      return { kind: "addFront", front: op.front };
   }
 }
 
@@ -97,6 +107,12 @@ export function apply(state: State, op: Op): State {
         boards: state.boards.filter((b) => b.id !== op.board.id),
         widgets: state.widgets.filter((w) => w.boardId !== op.board.id),
       };
+    case "front":
+      return { ...state, fronts: state.fronts.map((f) => (f.id === op.id ? { ...f, ...op.after } : f)) };
+    case "addFront":
+      return { ...state, fronts: [...state.fronts, op.front] };
+    case "removeFront":
+      return { ...state, fronts: state.fronts.filter((f) => f.id !== op.front.id) };
   }
 }
 
@@ -130,6 +146,14 @@ export function requests(op: Op): Request[] {
     }
     case "removeBoard":
       return [{ method: "DELETE", url: `/api/boards/${enc(op.board.id)}` }];
+    case "front":
+      return [{ method: "PATCH", url: `/api/fronts/${enc(op.id)}`, body: op.after }];
+    case "addFront": {
+      const { id, name, base, tokens } = op.front;
+      return [{ method: "POST", url: "/api/fronts", body: { id, name, base, tokens } }];
+    }
+    case "removeFront":
+      return [{ method: "DELETE", url: `/api/fronts/${enc(op.front.id)}` }];
   }
 }
 

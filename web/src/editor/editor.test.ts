@@ -40,6 +40,12 @@ describe("ops", () => {
       [{ kind: "remove", widget: s.widgets[2] as Widget }],
       [{ kind: "addBoard", board: board("work", 2) }],
       removeBoardOps(s, s.boards[1] as Board),
+      [
+        {
+          kind: "addFront",
+          front: { id: "mine", name: "Mine", base: "night", tokens: { accent: "#ff0000" } },
+        },
+      ],
     ];
     for (const ops of cases) {
       const after = applyAll(s, ops);

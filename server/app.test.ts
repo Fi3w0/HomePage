@@ -103,7 +103,7 @@ describe("visitors", () => {
   test("security headers are set", async () => {
     const { app } = setup();
     const res = await req(app, "/api/state");
-    expect(res.headers.get("content-security-policy")).toContain("frame-ancestors 'none'");
+    expect(res.headers.get("content-security-policy")).toContain("frame-ancestors 'self'");
     expect(res.headers.get("x-content-type-options")).toBe("nosniff");
   });
 });
@@ -216,6 +216,14 @@ describe("admin", () => {
     const front = await json("/api/fronts", "POST", { name: "mine", base: "lumen", tokens: { gap: 3 } });
     expect(front.status).toBe(201);
     expect((await json("/api/fronts/abyssal", "PATCH", { name: "x" })).status).toBe(400);
+    expect((await json("/api/fronts", "POST", { name: "copy", base: "night", id: "abyssal" })).status).toBe(
+      409,
+    );
+    expect(
+      (await json("/api/fronts", "POST", { name: "mine2", base: "night", id: "my-theme" })).data,
+    ).toMatchObject({
+      id: "my-theme",
+    });
     expect(
       (await json("/api/settings", "PATCH", { activeFront: front.data.id, startBoard: "missing" })).data,
     ).toMatchObject({
