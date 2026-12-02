@@ -1063,14 +1063,6 @@
 
   // ─────────── discord ───────────
   const DISCORD_ACT_TYPES = ["playing", "streaming", "listening", "watching", "custom", "competing"];
-  const DISCORD_JOURNAL_KEY = 'home-page.discord-journal.v1';
-
-  function readDiscordJournal() {
-    try {
-      const value = JSON.parse(localStorage.getItem(DISCORD_JOURNAL_KEY) || '[]');
-      return Array.isArray(value) ? value.slice(0, 12) : [];
-    } catch { return []; }
-  }
 
   function fmtMinutes(minutes) {
     const value = Math.max(0, Math.round(Number(minutes) || 0));
@@ -1078,54 +1070,6 @@
     const hours = Math.floor(value / 60);
     const rest = value % 60;
     return rest ? `${hours}h ${rest}m` : `${hours}h`;
-  }
-
-  function discordJournalSnapshot(d) {
-    const current = d.current_activities?.[0];
-    const recent = d.last_activity;
-    let label = d.status || 'offline';
-    let name = 'No activity reported';
-    if (current) {
-      label = current.label || DISCORD_ACT_TYPES[current.type] || 'playing';
-      name = [current.name, current.details].filter(Boolean).join(' · ');
-    } else if (d.spotify) {
-      label = 'listening';
-      name = [d.spotify.song, d.spotify.artist].filter(Boolean).join(' · ');
-    } else if (recent) {
-      label = `last ${recent.label || 'activity'}`;
-      name = recent.name || 'Recent activity';
-    }
-    const status = d.status || 'offline';
-    const trimmedName = String(name).slice(0, 96);
-    return { signature: `${status}|${label}|${trimmedName}`, status, label, name: trimmedName, at: Date.now() };
-  }
-
-  function updateDiscordJournal(d) {
-    const journal = readDiscordJournal();
-    const snapshot = discordJournalSnapshot(d);
-    const changed = journal[0]?.signature !== snapshot.signature;
-    if (changed) journal.unshift(snapshot);
-    const next = journal.slice(0, 12);
-    if (changed) try { localStorage.setItem(DISCORD_JOURNAL_KEY, JSON.stringify(next)); } catch {}
-    return next;
-  }
-
-  function renderDiscordJournal(d) {
-    const list = $('#discord-journal-list');
-    const summary = $('#discord-journal-summary');
-    if (!list) return;
-    const entries = updateDiscordJournal(d);
-    list.replaceChildren();
-    if (summary) summary.textContent = `${entries.length} change${entries.length === 1 ? '' : 's'} · local only`;
-    entries.slice(0, 5).forEach(entry => {
-      const li = document.createElement('li');
-      const dot = document.createElement('span'); dot.className = 'discord__journal-dot'; dot.dataset.status = entry.status;
-      const main = document.createElement('span'); main.className = 'discord__journal-main';
-      const title = document.createElement('span'); title.className = 'discord__journal-title'; title.textContent = entry.label;
-      const detail = document.createElement('span'); detail.className = 'discord__journal-detail'; detail.textContent = entry.name;
-      const time = document.createElement('time'); time.className = 'discord__journal-time'; time.textContent = fmtTimeAgo(new Date(entry.at).toISOString());
-      main.append(title, detail); li.append(dot, main, time); list.appendChild(li);
-    });
   }
 
   function renderDiscord(d) {
@@ -1190,21 +1134,21 @@
     if (lastEl) {
       if (d.last_activity) {
         const la = d.last_activity;
-        lastEl.textContent = `${la.label} — ${la.name} · ${la.duration}m · ${la.time_ago}`;
+        lastEl.textContent = `${la.label} — ${la.name} · ${fmtMinutes(la.duration)} · ${la.time_ago}`;
       } else {
         lastEl.textContent = "No recent activity recorded";
       }
     }
 
-    if (tl && d.longest_activities?.length) {
+    if (tl && d.recent_activities?.length) {
       tl.replaceChildren();
-      const totalMinutes = d.longest_activities.reduce((sum, item) => sum + (Number(item.duration) || 0), 0);
-      const maxMinutes = Math.max(...d.longest_activities.map(item => Number(item.duration) || 0), 1);
+      const totalMinutes = d.recent_activities.reduce((sum, item) => sum + (Number(item.duration) || 0), 0);
+      const maxMinutes = Math.max(...d.recent_activities.map(item => Number(item.duration) || 0), 1);
       if (historySummary) {
-        const count = d.longest_activities.length;
+        const count = d.recent_activities.length;
         historySummary.textContent = `${count} session${count === 1 ? '' : 's'} · ${fmtMinutes(totalMinutes)} tracked`;
       }
-      d.longest_activities.forEach(h => {
+      d.recent_activities.forEach(h => {
         const li = document.createElement('li');
         li.style.setProperty('--activity-width', `${Math.max(8, Math.round((Number(h.duration) || 0) / maxMinutes * 100))}%`);
         const tm = document.createElement('span'); tm.className = 'discord__t-time'; tm.textContent = fmtMinutes(h.duration);
@@ -1219,9 +1163,8 @@
       });
     } else if (tl) {
       tl.replaceChildren();
-      if (historySummary) historySummary.textContent = 'no tracked sessions';
+      if (historySummary) historySummary.textContent = 'no sessions recorded yet';
     }
-    renderDiscordJournal(d);
   }
 
   async function loadDiscord() { renderDiscord(await apiGet('/api/discord/presence', { timeout: 6000 })); }

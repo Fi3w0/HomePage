@@ -35,7 +35,7 @@ export interface DiscordPresence {
   current_activities: DiscordActivity[];
   spotify?: SpotifyInfo;
   last_activity?: HistoryEntry;
-  longest_activities: HistoryEntry[];
+  recent_activities: HistoryEntry[];
 }
 
 export async function getDiscordPresence(): Promise<DiscordPresence | null> {
