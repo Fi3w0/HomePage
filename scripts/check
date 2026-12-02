@@ -1,0 +1,33 @@
+#!/bin/sh
+# The gate: format, lint, typecheck, tests, build. Changes nothing.
+# Exit 0 when clean, 2 when not (the Claude Code Stop hook blocks on 2).
+set -eu
+
+cd "$(dirname "$0")/.."
+
+CHECKS=0
+
+run() {
+    label=$1
+    shift
+    CHECKS=$((CHECKS + 1))
+    printf 'check: %s\n' "$label"
+    "$@" || {
+        printf 'check: %s failed\n' "$label" >&2
+        exit 2
+    }
+}
+
+[ -d node_modules ] || run install bun install --frozen-lockfile
+
+run "format+lint" bunx biome ci --colors=off --reporter=summary .
+run typecheck bunx tsc --noEmit
+run test bun test
+run "build server" bun build server/main.ts --target=bun --outdir="${TMPDIR:-/tmp}/homepage-check" --minify
+
+if [ "$CHECKS" -eq 0 ]; then
+    printf 'check: no checks configured\n' >&2
+    exit 2
+fi
+
+printf 'check: ok\n'

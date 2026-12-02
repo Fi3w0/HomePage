@@ -1,0 +1,15 @@
+{
+  "hooks": {
+    "Stop": [
+      {
+        "matcher": "",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "if [ -x \"$CLAUDE_PROJECT_DIR/scripts/check\" ]; then \"$CLAUDE_PROJECT_DIR/scripts/check\" || exit 2; fi"
+          }
+        ]
+      }
+    ]
+  }
+}

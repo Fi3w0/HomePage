@@ -29,3 +29,8 @@ npm-debug.log*
 data/
 *.sqlite
 *.sqlite-journal
+
+# private agent files
+AGENTS.md
+STATUS.md
+CLAUDE.md
