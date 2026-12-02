@@ -7,12 +7,17 @@ import { seed } from "./db/seed.ts";
 import { readEnv } from "./env.ts";
 import { createChanges } from "./live/changes.ts";
 import { createFeedHub } from "./live/feeds.ts";
+import { createMemory } from "./memory/index.ts";
+import { startRecorders } from "./memory/recorder.ts";
 
 const env = readEnv();
 const db = openDb(join(env.dataDir, "home.db"));
 seed(db);
 
-const hub = createFeedHub(env);
+const memory = createMemory(db);
+const hub = createFeedHub(env, fetch, memory);
+// Demo mode shows fixtures, so there's nothing real to remember.
+if (!env.demo) startRecorders(db, env);
 setInterval(() => void hub.tick(), 2_000);
 
 const app = createApp({ db, env, hub, changes: createChanges(), limiter: createLimiter() });

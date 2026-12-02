@@ -57,6 +57,23 @@ export function toTrack(l: Listen): Track {
   };
 }
 
+/** One page of a user's listens, newest first. Used by the provider and the memory recorder. */
+export async function listensPage(
+  f: typeof fetch,
+  user: string,
+  query: Record<string, string>,
+): Promise<Track[]> {
+  const res = await f(`${API}/user/${encodeURIComponent(user)}/listens?${new URLSearchParams(query)}`, {
+    headers: { "User-Agent": "homepage" },
+    signal: AbortSignal.timeout(15_000),
+  });
+  if (!res.ok) throw new Error(`ListenBrainz answered ${res.status}`);
+  const data = (await res.json()) as Payload;
+  return (data.payload?.listens ?? []).map(toTrack);
+}
+
+export const validUser = (user: string) => USER.test(user);
+
 export const listenbrainz: Provider<MusicData> = {
   id: "listenbrainz",
   ttlMs: 30_000,
@@ -64,7 +81,7 @@ export const listenbrainz: Provider<MusicData> = {
   async fetch(options, ctx) {
     const user = str(options, "user") || ctx.env.listenbrainz.user;
     if (!USER.test(user)) throw new ProviderError("config", "Set a ListenBrainz user");
-    const recentCount = num(options, "recent", 4);
+    const recentCount = num(options, "recent", 12);
     const name = encodeURIComponent(user);
     const [playing, listens] = await Promise.all([
       getJson<Payload>(ctx, "ListenBrainz", `${API}/user/${name}/playing-now`),
@@ -74,10 +91,12 @@ export const listenbrainz: Provider<MusicData> = {
     ]);
     const now = playing.payload?.listens?.[0];
     const recent = (listens.payload?.listens ?? []).slice(0, recentCount).map(toTrack);
+    const memory = ctx.memory?.music(user, Date.now());
     return {
       user,
       now: now ? await withArt(ctx, toTrack(now)) : null,
       recent: await Promise.all(recent.map((t) => withArt(ctx, t))),
+      ...(memory ? { memory } : {}),
     };
   },
 };

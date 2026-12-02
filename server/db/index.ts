@@ -28,6 +28,27 @@ const MIGRATIONS: string[] = [
    );
    CREATE TABLE settings (key TEXT PRIMARY KEY, value TEXT NOT NULL);
    CREATE TABLE sessions (id TEXT PRIMARY KEY, expires_at INTEGER NOT NULL);`,
+  // Memory: Discord sessions and ListenBrainz listens, recorded by server/memory/.
+  `CREATE TABLE activity_sessions (
+     id INTEGER PRIMARY KEY,
+     user TEXT NOT NULL,
+     name TEXT NOT NULL,
+     kind TEXT NOT NULL,
+     started_at INTEGER NOT NULL,
+     ended_at INTEGER
+   );
+   CREATE INDEX activity_sessions_user ON activity_sessions(user, started_at);
+   CREATE TABLE listens (
+     user TEXT NOT NULL,
+     listened_at INTEGER NOT NULL,
+     song TEXT NOT NULL,
+     artist TEXT NOT NULL,
+     album TEXT NOT NULL DEFAULT '',
+     art TEXT NOT NULL DEFAULT '',
+     url TEXT,
+     PRIMARY KEY (user, listened_at, song)
+   );
+   CREATE TABLE memory_meta (key TEXT PRIMARY KEY, value TEXT NOT NULL);`,
 ];
 
 export type Db = Database;

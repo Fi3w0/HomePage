@@ -1,12 +1,15 @@
 import type { FeedErrorKind } from "../../shared/api.ts";
 import type { WidgetOptions } from "../../shared/widgets.ts";
 import type { Env } from "../env.ts";
+import type { Memory } from "../memory/index.ts";
 
 export interface ProviderContext {
   env: Env;
   signal: AbortSignal;
   /** Injected so tests can answer requests without the network. */
   fetch: typeof fetch;
+  /** The server's recorded history (server/memory/), when it keeps one. */
+  memory?: Memory;
 }
 
 export interface Provider<D = unknown> {

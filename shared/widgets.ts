@@ -164,7 +164,7 @@ export const WIDGET_TYPES: readonly WidgetType[] = [
     minSize: { w: 2, h: 2 },
     options: [
       text("user", "ListenBrainz user", "", ENV_FALLBACK, 64),
-      number("recent", "Recent tracks", 4, 0, 10),
+      number("recent", "Recent tracks", 12, 0, 25),
     ],
   },
   {

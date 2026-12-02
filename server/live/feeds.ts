@@ -1,6 +1,7 @@
 import type { Feed, FeedErrorKind } from "../../shared/api.ts";
 import type { WidgetOptions } from "../../shared/widgets.ts";
 import type { Env } from "../env.ts";
+import type { Memory } from "../memory/index.ts";
 import { demoProvider } from "../providers/demo.ts";
 import { type Provider, ProviderError } from "../providers/types.ts";
 
@@ -46,7 +47,7 @@ export interface FeedHub {
   size(): number;
 }
 
-export function createFeedHub(env: Env, fetchImpl: typeof fetch = fetch): FeedHub {
+export function createFeedHub(env: Env, fetchImpl: typeof fetch = fetch, memory?: Memory): FeedHub {
   const entries = new Map<string, Entry>();
 
   const snapshot = (e: Entry): Snapshot => {
@@ -74,7 +75,7 @@ export function createFeedHub(env: Env, fetchImpl: typeof fetch = fetch): FeedHu
       return Promise.resolve();
     }
     e.inflight = e.provider
-      .fetch(e.options, { env, fetch: fetchImpl, signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) })
+      .fetch(e.options, { env, fetch: fetchImpl, memory, signal: AbortSignal.timeout(FETCH_TIMEOUT_MS) })
       .then((data) => {
         e.data = data;
         e.updatedAt = Date.now();

@@ -33,6 +33,63 @@ export interface MusicData {
   user: string;
   now: Track | null;
   recent: Track[];
+  /** What the server remembers of past listens; absent until it has some. */
+  memory?: MusicMemory;
+}
+
+export interface TopArtist {
+  name: string;
+  count: number;
+}
+
+export interface TopTrack {
+  song: string;
+  artist: string;
+  art: string;
+  count: number;
+}
+
+export type MemoryRange = "week" | "month" | "year";
+
+export interface MusicMemory {
+  today: number;
+  week: number;
+  /** Days in a row with at least one listen, ending today (or yesterday). */
+  streak: number;
+  top: Record<MemoryRange, { artists: TopArtist[]; tracks: TopTrack[] }>;
+  /** Oldest listen remembered, ms since epoch. */
+  since: number;
+  /** True while the past year is still being filled in. */
+  backfilling: boolean;
+}
+
+export interface ActivityBlock {
+  name: string;
+  /** playing, listening, watching or competing. */
+  kind: string;
+  from: number;
+  to: number;
+}
+
+export interface ActivityTotal {
+  name: string;
+  kind: string;
+  /** Minutes in the last 7 days. */
+  minutes: number;
+  /** Minutes in the 7 days before that. */
+  previous: number;
+}
+
+export interface DiscordMemory {
+  /** Local midnight today, ms since epoch. */
+  dayStart: number;
+  today: ActivityBlock[];
+  week: ActivityTotal[];
+  streaks: { name: string; days: number }[];
+  /** Last time seen online, when offline now. */
+  lastSeen?: number;
+  /** When the server started remembering, ms since epoch. */
+  since: number;
 }
 
 export interface DiscordActivity {
@@ -60,6 +117,8 @@ export interface DiscordPresence {
   spotify?: { song: string; artist: string; album: string; album_art_url: string };
   last_activity?: DiscordHistory;
   recent_activities: DiscordHistory[];
+  /** What the server remembers of past sessions; absent until it has some. */
+  memory?: DiscordMemory;
 }
 
 export interface Container {

@@ -14,6 +14,12 @@ export const discord: Provider<DiscordPresence> = {
     const userId = str(options, "userId") || ctx.env.discord.userId;
     if (!SNOWFLAKE.test(userId)) throw new ProviderError("config", "Set a Discord user ID");
     const base = ctx.env.discord.presenceUrl.replace(/\/$/, "");
-    return getJson<DiscordPresence>(ctx, "Discord presence", `${base}/${userId}`);
+    const data = await getJson<DiscordPresence>(ctx, "Discord presence", `${base}/${userId}`);
+    // The recorder only follows the server's own user (DISCORD_USER_ID).
+    const memory =
+      userId === ctx.env.discord.userId
+        ? ctx.memory?.discord(userId, data.status !== "offline", Date.now())
+        : undefined;
+    return memory ? { ...data, memory } : data;
   },
 };

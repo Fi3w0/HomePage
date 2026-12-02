@@ -1,4 +1,11 @@
-import type { FeedData, NewsItem, Streamer, WishlistItem } from "../../shared/feeds.ts";
+import type {
+  DiscordMemory,
+  FeedData,
+  MusicMemory,
+  NewsItem,
+  Streamer,
+  WishlistItem,
+} from "../../shared/feeds.ts";
 import type { WidgetOptions } from "../../shared/widgets.ts";
 import { cover, storeUrl } from "./steam.ts";
 import { bool, num, type Provider } from "./types.ts";
@@ -163,8 +170,15 @@ const FIXTURES: { [K in keyof FeedData]: (options: WidgetOptions) => FeedData[K]
       ["Thermocline", "Lowtide", 15],
       ["Black Smoker", "Vent Saints", 22],
       ["Marine Snow", "Kelp Choir", 29],
+      ["Hadal Zone", "Lowtide", 34],
+      ["Siphonophore", "Kelp Choir", 41],
+      ["Abyssal Plain", "Lowtide", 47],
+      ["Lanternfish", "Vent Saints", 52],
+      ["Upwelling", "Kelp Choir", 58],
+      ["Brine Pool", "Vent Saints", 64],
+      ["Thermocline", "Lowtide", 71],
     ]
-      .slice(0, num(o, "recent", 4))
+      .slice(0, num(o, "recent", 12))
       .map(([song, artist, ago], i) => ({
         song: song as string,
         artist: artist as string,
@@ -172,6 +186,7 @@ const FIXTURES: { [K in keyof FeedData]: (options: WidgetOptions) => FeedData[K]
         art: tile(String(i + 1), "#1e3a8a", "#0f766e"),
         playedAt: new Date(Date.now() - (ago as number) * MIN).toISOString(),
       })),
+    memory: demoMusicMemory(),
   }),
   discord: (o) => ({
     username: "fiw",
@@ -197,6 +212,7 @@ const FIXTURES: { [K in keyof FeedData]: (options: WidgetOptions) => FeedData[K]
         label: label as string,
         time_ago: time_ago as string,
       })),
+    memory: demoDiscordMemory(),
   }),
   docker: (o) => {
     const all = [
@@ -277,6 +293,108 @@ const FIXTURES: { [K in keyof FeedData]: (options: WidgetOptions) => FeedData[K]
   },
   news: (o) => ({ items: newsItems(o) }),
 };
+
+function demoMusicMemory(): MusicMemory {
+  const art = (i: number) => tile(String(i + 1), "#1e3a8a", "#0f766e");
+  const artists = (list: [string, number][]) => list.map(([name, count]) => ({ name, count }));
+  const tracks = (list: [string, string, number][]) =>
+    list.map(([song, artist, count], i) => ({ song, artist, count, art: art(i) }));
+  return {
+    today: 34,
+    week: 212,
+    streak: 9,
+    since: Date.now() - 365 * 24 * 60 * MIN,
+    backfilling: false,
+    top: {
+      week: {
+        artists: artists([
+          ["Lowtide", 58],
+          ["Kelp Choir", 41],
+          ["Vent Saints", 27],
+          ["We", 19],
+          ["DJ ZUP RAlii", 12],
+        ]),
+        tracks: tracks([
+          ["Pressure", "Lowtide", 14],
+          ["Алые пожары", "We", 11],
+          ["Bioluminescence", "Kelp Choir", 9],
+          ["Black Smoker", "Vent Saints", 7],
+          ["Thermocline", "Lowtide", 6],
+        ]),
+      },
+      month: {
+        artists: artists([
+          ["Lowtide", 230],
+          ["Kelp Choir", 166],
+          ["We", 98],
+          ["Vent Saints", 87],
+          ["Röyksopp", 54],
+        ]),
+        tracks: tracks([
+          ["Pressure", "Lowtide", 41],
+          ["Алые пожары", "We", 38],
+          ["Some Resolve", "Röyksopp", 22],
+          ["Upwelling", "Kelp Choir", 19],
+          ["Hadal Zone", "Lowtide", 17],
+        ]),
+      },
+      year: {
+        artists: artists([
+          ["Lowtide", 1890],
+          ["Kelp Choir", 1204],
+          ["Röyksopp", 860],
+          ["We", 512],
+          ["Vent Saints", 470],
+        ]),
+        tracks: tracks([
+          ["Pressure", "Lowtide", 301],
+          ["Some Resolve", "Röyksopp", 188],
+          ["Алые пожары", "We", 160],
+          ["Marine Snow", "Kelp Choir", 151],
+          ["Hadal Zone", "Lowtide", 132],
+        ]),
+      },
+    },
+  };
+}
+
+function demoDiscordMemory(): DiscordMemory {
+  const start = new Date();
+  start.setHours(0, 0, 0, 0);
+  const day = start.getTime();
+  const now = Date.now();
+  // Hours before now, clipped to today, so the timeline has something at any hour.
+  const ago = (h: number) => Math.max(day, now - h * 60 * MIN);
+  const today = [
+    ["IntelliJ IDEA", "playing", 4.6, 3.1],
+    ["Spotify", "listening", 4.1, 2.4],
+    ["Deadlock", "playing", 2.2, 1.6],
+    ["Terraria", "playing", 1.2, 0],
+  ]
+    .map(([name, kind, from, to]) => ({
+      name: name as string,
+      kind: kind as string,
+      from: ago(from as number),
+      to: ago(to as number),
+    }))
+    .filter((b) => b.to > b.from);
+  return {
+    dayStart: day,
+    today,
+    week: [
+      { name: "Terraria", kind: "playing", minutes: 742, previous: 515 },
+      { name: "IntelliJ IDEA", kind: "playing", minutes: 690, previous: 802 },
+      { name: "Spotify", kind: "listening", minutes: 615, previous: 590 },
+      { name: "Deadlock", kind: "playing", minutes: 204, previous: 0 },
+      { name: "Minecraft", kind: "playing", minutes: 188, previous: 260 },
+    ],
+    streaks: [
+      { name: "Terraria", days: 6 },
+      { name: "IntelliJ IDEA", days: 4 },
+    ],
+    since: Date.now() - 40 * 24 * 60 * MIN,
+  };
+}
 
 /** The same provider with its fetch answered from fixtures and no env needed. */
 export function demoProvider(provider: Provider): Provider {
