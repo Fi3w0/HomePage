@@ -2,6 +2,7 @@
   "name": "homepage",
   "version": "2.0.0-dev",
   "private": true,
+  "license": "CC-BY-NC-SA-4.0",
   "type": "module",
   "scripts": {
     "dev": "bun scripts/dev.ts",
