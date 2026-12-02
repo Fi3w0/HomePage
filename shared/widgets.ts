@@ -216,9 +216,9 @@ export const WIDGET_TYPES: readonly WidgetType[] = [
     type: "steam",
     label: "Steam recently played",
     provider: "steam",
-    size: { w: 6, h: 5 },
-    minSize: { w: 2, h: 2 },
-    options: [number("count", "Games", 6, 1, 12), toggle("achievement", "Last achievement", true)],
+    size: { w: 6, h: 7 },
+    minSize: { w: 2, h: 3 },
+    options: [number("count", "Games", 10, 1, 25), toggle("achievement", "Last achievement", true)],
   },
   {
     type: "wishlist",

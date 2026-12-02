@@ -29,13 +29,13 @@ describe("tile", () => {
 
   test("a hidden card's column neighbours share its rows, in proportion", () => {
     const out = tile(board, new Set(["docker"]), 12);
-    // Left column is 21 rows: minecraft 4, steam 5, wishlist 5 share them 6 / 8 / 7.
+    // Left column is 23 rows: minecraft 4, steam 7, wishlist 5 share them 6 / 10 / 7.
     expect(at(out, "minecraft")).toEqual([0, 10, 6, 6]);
-    expect(at(out, "steam")).toEqual([0, 16, 6, 8]);
-    expect(at(out, "wishlist")).toEqual([0, 24, 6, 7]);
+    expect(at(out, "steam")).toEqual([0, 16, 6, 10]);
+    expect(at(out, "wishlist")).toEqual([0, 26, 6, 7]);
     // The right column doesn't move.
     expect(at(out, "twitch")).toEqual([6, 10, 6, 8]);
-    expect(at(out, "games")).toEqual([6, 24, 6, 7]);
+    expect(at(out, "games")).toEqual([6, 24, 6, 9]);
   });
 
   test("the board keeps its height and no cells overlap", () => {
@@ -47,8 +47,8 @@ describe("tile", () => {
           expect(cells.has(`${x},${y}`)).toBe(false);
           cells.add(`${x},${y}`);
         }
-    expect(Math.max(...out.map((b) => b.y + b.h))).toBe(31);
-    expect(cells.size).toBe(12 * 31);
+    expect(Math.max(...out.map((b) => b.y + b.h))).toBe(33);
+    expect(cells.size).toBe(12 * 33);
   });
 
   test("a whole hidden column gives its width to the other", () => {

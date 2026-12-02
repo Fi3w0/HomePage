@@ -44,7 +44,7 @@
         </span>
       </a>
       {#if games.length > 1}
-        <ul class="list list--fit">
+        <ul class="list shelf__list">
           {#each games.slice(1) as g (g.appid)}
             <li class="row">
               <img class="row__cover" src={g.cover} alt="" />

@@ -85,7 +85,7 @@ describe("visitors", () => {
     expect(at("github")).toEqual([0, 4, 6, 6]);
     expect(at("music")).toEqual([6, 4, 6, 6]);
     expect(at("minecraft")).toEqual([0, 10, 6, 6]);
-    expect(at("wishlist")).toEqual([0, 24, 6, 7]);
+    expect(at("wishlist")).toEqual([0, 26, 6, 7]);
   });
 
   test("can't write", async () => {

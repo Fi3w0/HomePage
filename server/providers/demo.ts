@@ -252,8 +252,14 @@ const FIXTURES: { [K in keyof FeedData]: (options: WidgetOptions) => FeedData[K]
       [730, "Counter-Strike 2", 0.1, 185.4, 2],
       [1422450, "Deadlock", null, 292.9, 14],
       [892970, "Valheim", null, 57.3, 28],
+      [1086940, "Baldur's Gate 3", null, 141.6, 35],
+      [413150, "Stardew Valley", null, 212.4, 41],
+      [1145360, "Hades", null, 64.8, 52],
+      [367520, "Hollow Knight", null, 48.1, 60],
+      [646570, "Slay the Spire", null, 120.5, 75],
+      [294100, "RimWorld", null, 330.2, 90],
     ]
-      .slice(0, num(o, "count", 6))
+      .slice(0, num(o, "count", 10))
       .map(([appid, name, hours2w, hoursTotal, days]) => ({
         appid: appid as number,
         name: name as string,

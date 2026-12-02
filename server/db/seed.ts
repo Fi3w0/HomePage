@@ -22,15 +22,15 @@ export const V1_LAYOUT: {
   { type: "minecraft", x: 0, y: 10, w: 6, h: 4 },
   { type: "docker", x: 0, y: 14, w: 6, h: 7 },
   { type: "twitch", x: 6, y: 10, w: 6, h: 8 },
-  { type: "steam", x: 0, y: 21, w: 6, h: 5 },
+  { type: "steam", x: 0, y: 21, w: 6, h: 7 },
   { type: "news", x: 6, y: 18, w: 6, h: 6 },
-  { type: "wishlist", x: 0, y: 26, w: 6, h: 5 },
+  { type: "wishlist", x: 0, y: 28, w: 6, h: 5 },
   {
     type: "news",
     x: 6,
     y: 24,
     w: 6,
-    h: 7,
+    h: 9,
     options: {
       title: "games",
       hn: false,

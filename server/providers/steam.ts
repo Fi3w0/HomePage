@@ -59,7 +59,7 @@ export const steam: Provider<SteamRecent> = {
   ttlMs: 15 * 60_000,
   requires: steamRequires,
   async fetch(options, ctx) {
-    const count = num(options, "count", 6);
+    const count = num(options, "count", 10);
     // GetOwnedGames carries rtime_last_played for the whole library, unlike the
     // two-week window of GetRecentlyPlayedGames.
     const owned = (await steamApi(ctx, "/IPlayerService/GetOwnedGames/v1/", {

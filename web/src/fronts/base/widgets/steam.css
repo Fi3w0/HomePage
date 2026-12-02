@@ -1,11 +1,10 @@
 /* Steam game shelf: a banner for the most played game, then compact rows. */
-/* The banner and the rows share a tall card; the banner stops growing at a point. */
+/* The banner stays put; the rows under it scroll. */
 .shelf-hero {
   position: relative;
-  flex: 1 1 0;
+  flex: none;
   display: block;
-  min-height: calc(var(--fs) * 7.5);
-  max-height: calc(var(--fs) * 16);
+  height: calc(var(--fs) * 9);
   overflow: hidden;
   border-radius: var(--r-control);
   border: var(--border-width) solid var(--line);
@@ -69,4 +68,12 @@
 }
 .shelf__num--total {
   color: var(--faint);
+}
+
+.shelf__list {
+  flex: 1;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--line-strong) transparent;
 }
