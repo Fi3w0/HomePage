@@ -18,5 +18,6 @@ export function staticRoutes(app: Hono, { env }: Deps) {
     }),
   );
   app.use("*", serveStatic({ root: env.webDir }));
-  app.get("*", serveStatic({ path: join(env.webDir, "index.html") }));
+  // root + path, so it works whether WEB_DIR is relative (dev) or absolute (the Docker image).
+  app.get("*", serveStatic({ root: env.webDir, path: "index.html" }));
 }

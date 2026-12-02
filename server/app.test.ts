@@ -284,3 +284,24 @@ test("the change stream tells signed-in tabs about any change, and only them", a
   expect(await read("event: changed")).toContain("event: changed");
   await reader.cancel();
 });
+
+test("app routes load the web app with an absolute web dir, as in the Docker image", async () => {
+  const dir = `${process.env.TMPDIR ?? "/tmp"}/homepage-web-${Date.now()}`;
+  await Bun.write(`${dir}/index.html`, "<!doctype html><title>app</title>");
+  const env = readEnv({ WEB_DIR: dir, DOCKER_SOCKET: "/nonexistent.sock" });
+  const db = openDb(":memory:");
+  seed(db);
+  const app = createApp({
+    db,
+    env,
+    hub: createFeedHub(env),
+    changes: createChanges(),
+    limiter: createLimiter(),
+  });
+  for (const path of ["/", "/settings", "/login", "/b/home"]) {
+    const res = await req(app, path);
+    expect(res.status).toBe(200);
+    expect(await res.text()).toContain("<title>app</title>");
+  }
+  await Bun.$`rm -rf ${dir}`.quiet();
+});
