@@ -30,3 +30,7 @@ Out: store listings and signing (needs Fiw's accounts); suggestions for visitors
 - Server: `HOME_EMBED_ORIGINS`. Docs: `docs/extension.md`, configuration, widgets, development, README.
 - Verified: scripts/check (142 tests, extension build); `web-ext lint` 0 errors/warnings; headless Chrome and Firefox end to end in both modes: options save with `localhost:3998`, new tab opens or embeds, cursor in the search box in open mode, engine suggestions and history in the menu, admin session inside the embed.
 - Not verified: the browser's permission prompt itself (headless can't show it; the test granted localhost access in a copy of the manifest); Firefox signing (needs Fiw's AMO keys); Startpage falls back to DuckDuckGo suggestions.
+
+## Fix (2026-12-02)
+
+- Embed mode in Firefox: "Sign in with Discord" loaded discord.com inside the frame, which Discord refuses. The board now detects the extension's frame (`web/src/lib/frame.ts`): plain links get `<base target="_top">` and searches open with `window.open(url, "_top")`. Verified in headless Firefox: a quicklink and a search both replace the whole tab.

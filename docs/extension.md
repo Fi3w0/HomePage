@@ -62,6 +62,8 @@ HOME_EMBED_ORIGINS=moz-extension://<uuid>
 
 List both, comma-separated, if you use both browsers. The options page shows the exact line for your browser when you pick "Embed it". Signing in works inside the embed in both browsers.
 
+Links, searches and "Sign in with Discord" open in the whole tab, since most sites (Discord included) refuse to load inside a frame. After signing in, new tabs show the board signed in.
+
 ## Suggestions and privacy
 
 | Source | Where it comes from | What leaves your browser |

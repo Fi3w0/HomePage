@@ -3,6 +3,7 @@
   import { bool, str } from "../../../shared/options.ts";
   import { SEARCH_PROVIDERS } from "../../../shared/widgets.ts";
   import { ask, type ExtensionInfo, extension } from "../lib/extension.ts";
+  import { navigate } from "../lib/frame.ts";
   import { destination } from "../lib/search.ts";
   import { type Suggestion, shortUrl, suggestions } from "../lib/suggest.ts";
   import type { WidgetProps } from "./types.ts";
@@ -87,11 +88,11 @@
       const next = [t, ...readHistory().filter((h) => h !== t)].slice(0, HISTORY_MAX);
       localStorage.setItem(HISTORY_KEY, JSON.stringify(next));
     }
-    location.assign(destination(t, engine, bangs).url);
+    navigate(destination(t, engine, bangs).url);
   }
 
   function choose(item: Suggestion) {
-    if (item.kind === "site") location.assign(item.url);
+    if (item.kind === "site") navigate(item.url);
     else go(item.text);
   }
 

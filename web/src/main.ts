@@ -6,10 +6,12 @@ import "@fontsource-variable/geist/index.css";
 import { mount } from "svelte";
 import { isAppPath } from "../../shared/paths.ts";
 import App from "./App.svelte";
+import { linksLeaveFrame } from "./lib/frame.ts";
 import "./fronts/index.css";
 
 // /settings, /login and the not-found page are in the settings bundle, loaded on
 // demand; everything else is the board. The server marks a 404 on <html>.
+linksLeaveFrame();
 const target = document.getElementById("app");
 const path = location.pathname;
 const notFound = document.documentElement.dataset.status === "404" || !isAppPath(path);
