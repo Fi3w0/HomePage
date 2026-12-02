@@ -3,8 +3,19 @@
   import type { Connection } from "../lib/live.svelte.ts";
   import { now } from "../lib/now.svelte.ts";
 
-  let { connection, lastEvent, admin }: { connection: Connection; lastEvent: number; admin: boolean } =
-    $props();
+  let {
+    connection,
+    lastEvent,
+    admin,
+    editing = false,
+    onToggleEdit = () => {},
+  }: {
+    connection: Connection;
+    lastEvent: number;
+    admin: boolean;
+    editing?: boolean;
+    onToggleEdit?: () => void;
+  } = $props();
 
   const label = $derived(
     connection === "open"
@@ -21,5 +32,11 @@
   <span class="status__dot" aria-hidden="true"></span>
   <span class="status__text">{label}</span>
   <span class="status__spacer"></span>
+  {#if admin}
+    <button type="button" class="status__link" onclick={onToggleEdit} title="E">
+      {editing ? "done editing" : "edit layout"}
+    </button>
+    <a class="status__link" href="/settings" title="Ctrl+,">settings</a>
+  {/if}
   <span class="status__text">{admin ? "signed in" : "home"}</span>
 </footer>

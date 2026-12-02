@@ -100,3 +100,16 @@
 .status[data-connection="retrying"] .status__dot {
   background: var(--danger);
 }
+.status__link {
+  font: inherit;
+  letter-spacing: inherit;
+  color: var(--muted);
+  background: none;
+  border: 0;
+  padding: 0;
+  cursor: pointer;
+  transition: color var(--dur) var(--ease);
+}
+.status__link:hover {
+  color: var(--text);
+}
